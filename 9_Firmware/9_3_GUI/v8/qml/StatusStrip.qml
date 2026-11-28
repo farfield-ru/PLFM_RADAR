@@ -1,0 +1,45 @@
+// Footer status bar.
+import QtQuick
+import QtQuick.Layouts
+
+Rectangle {
+    id: strip
+    implicitHeight: 26
+    color: Qt.rgba(0.03, 0.05, 0.07, 0.96)
+    Rectangle { width: parent.width; height: 1; color: theme.line }
+
+    component Cell: Row {
+        property string k: ""
+        property string v: ""
+        property color vc: theme.text
+        spacing: 5
+        Text { text: parent.k; color: theme.textDim; font.family: theme.mono; font.pixelSize: 11 }
+        Text { text: parent.v; color: parent.vc; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
+    }
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 12; anchors.rightMargin: 12
+        spacing: 18
+        Cell { k: "STATE"; v: radar.running ? radar.mode : "IDLE"; vc: radar.running ? theme.green : theme.steel }
+        Text {
+            Layout.maximumWidth: 380
+            text: radar.sourceLabel
+            elide: Text.ElideRight
+            color: theme.textDim; font.family: theme.mono; font.pixelSize: 11
+        }
+        Cell { k: "FPS"; v: radar.fps.toFixed(1) }
+        Cell { k: "FRAMES"; v: radar.frames }
+        Cell { k: "DET"; v: radar.detections; vc: radar.detections > 0 ? theme.green : theme.text }
+        Cell { k: "TGT"; v: tracks.count }
+        Cell { k: "ERR"; v: radar.errors; vc: radar.errors > 0 ? theme.red : theme.text }
+        Cell { k: "STATUS"; v: radar.hasStatus ? radar.statusPackets + " pkt" : "none"; vc: radar.hasStatus ? theme.text : theme.textDim }
+        Item { Layout.fillWidth: true }
+        Cell {
+            k: radar.site.source === "GPS" ? "GPS" : "SITE"
+            v: radar.site.lat.toFixed(5) + ", " + radar.site.lon.toFixed(5) + "  HDG " + radar.site.heading.toFixed(1) + "°"
+            vc: radar.site.source === "GPS" ? theme.green : theme.text
+        }
+        Cell { visible: radar.recording; k: "REC"; v: radar.recordFrames + " fr"; vc: theme.red }
+    }
+}

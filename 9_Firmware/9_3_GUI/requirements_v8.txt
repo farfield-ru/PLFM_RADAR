@@ -1,0 +1,15 @@
+# AERIS-10 Radar Console V8 (GUI_V8_Quick.py): Python dependencies
+# Install with:  sfw uv pip install -r requirements_v8.txt
+#
+# Qt 6.5+ is needed (FrameAnimation, Qt Quick Shapes gradients, MultiEffect).
+# The PyQt6 wheels bundle Qt Quick, so nothing else is required on Linux or Windows.
+
+PyQt6>=6.6
+numpy>=1.24
+
+# Optional, enabled automatically when installed:
+# pyftdi>=0.55        # LIVE mode over the FT2232H (production board)
+# pyusb>=1.2          # STM32 GPS link
+# h5py>=3.10          # HDF5 recording and replay of recordings
+# scikit-learn>=1.3   # DBSCAN clustering (host DSP)
+# filterpy>=1.4       # Kalman tracking (host DSP)
