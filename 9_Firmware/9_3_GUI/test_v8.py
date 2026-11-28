@@ -373,6 +373,13 @@ class TestPrefs(unittest.TestCase):
         s.sync()
         self.assertEqual(self._prefs().get("siteLat"), 41.9028)
 
+    def test_default_language_is_russian_but_saved_choice_wins(self):
+        self.assertEqual(self._prefs().get("language"), "ru")
+        p = self._prefs()
+        p.set("language", "en")
+        p.sync()
+        self.assertEqual(self._prefs().get("language"), "en")
+
 
 def _target(tid, track_id=-1, rng=100.0, az=0.0, vel=0.0):
     from v7.models import RadarTarget

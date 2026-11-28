@@ -14,7 +14,7 @@ Usage:
   python GUI_V8_Quick.py                       # choose a source, press START
   python GUI_V8_Quick.py --mode live           # connect to hardware at launch
   python GUI_V8_Quick.py --mode replay --replay capture.h5
-  python GUI_V8_Quick.py --lang ru             # Russian UI (default: saved choice / system)
+  python GUI_V8_Quick.py --lang en             # English UI (default: saved choice, else Russian)
   python GUI_V8_Quick.py --api software        # VMs / remote desktops without a GPU
   python GUI_V8_Quick.py --snapshots out/      # export one PNG per view and exit
 

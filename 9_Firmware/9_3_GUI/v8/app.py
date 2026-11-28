@@ -49,7 +49,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
                    help="scene-graph backend (auto = D3D11 on Windows, OpenGL/Vulkan on Linux)")
     p.add_argument("--msaa", type=int, default=4, help="MSAA samples for vector edges (0 = off)")
     p.add_argument("--lang", choices=["auto", *LANGUAGES], default=None,
-                   help="UI language (default: the saved choice, initially the system language)")
+                   help="UI language (default: the saved choice, initially Russian)")
     p.add_argument("--reset-prefs", action="store_true", help="restore default preferences")
     p.add_argument("--settings", type=Path, default=None, metavar="INI",
                    help="use this INI file for preferences instead of the user profile")

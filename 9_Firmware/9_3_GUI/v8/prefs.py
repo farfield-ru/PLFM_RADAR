@@ -60,7 +60,7 @@ DEFAULTS: dict[str, Any] = {
     "dspTracking": True,
     # shell
     "lastView": 0,
-    "language": "auto",          # auto | en | ru
+    "language": "ru",            # ru | en | auto (system language)
 }
 
 
