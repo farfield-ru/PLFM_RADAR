@@ -28,6 +28,7 @@ Item {
 
     // dB rings + radials
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: theme.grid; strokeWidth: 1; fillColor: "transparent"
@@ -46,7 +47,7 @@ Item {
         Item {
             x: root.cx; y: root.cy
             rotation: -90 + index * 15
-            Rectangle { x: -0.5; y: -root.r; width: 1; height: root.r; color: index % 2 === 0 ? theme.grid : Qt.rgba(0.07, 0.19, 0.23, 0.5) }
+            Rectangle { x: -0.5; y: -root.r; width: 1; height: root.r; antialiasing: true; color: index % 2 === 0 ? theme.grid : Qt.rgba(0.07, 0.19, 0.23, 0.5) }
         }
     }
     Repeater {
@@ -75,6 +76,7 @@ Item {
         rotation: root.steerDeg
         Rectangle {
             x: -0.75; y: -root.r - 6; width: 1.5; height: root.r + 6
+            antialiasing: true
             gradient: Gradient {
                 GradientStop { position: 0.0; color: theme.green }
                 GradientStop { position: 1.0; color: "transparent" }
@@ -83,6 +85,7 @@ Item {
     }
 
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: Qt.rgba(root.colorB.r, root.colorB.g, root.colorB.b, 0.9); strokeWidth: 1.6

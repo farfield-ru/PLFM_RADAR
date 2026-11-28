@@ -33,6 +33,7 @@ Item {
                 x: index * 14 - root.height; y: -10
                 width: 6; height: root.height * 2
                 rotation: 35
+                antialiasing: true
                 color: root.level === "bad" ? theme.red : theme.hazard
             }
         }

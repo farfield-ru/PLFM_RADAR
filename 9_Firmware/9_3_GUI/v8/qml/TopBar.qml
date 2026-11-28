@@ -14,6 +14,7 @@ Item {
     readonly property bool running: radar.running
 
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: theme.line; strokeWidth: 1
@@ -40,6 +41,7 @@ Item {
             Row {
                 spacing: 9
                 Shape {
+                    preferredRendererType: Shape.CurveRenderer
                     width: 22; height: 22
                     anchors.verticalCenter: parent.verticalCenter
                     ShapePath {

@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Shapes
 
 Shape {
+    preferredRendererType: Shape.CurveRenderer
     id: root
     property var values: []
     property color color: theme.cyan

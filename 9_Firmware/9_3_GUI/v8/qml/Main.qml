@@ -73,6 +73,7 @@ ApplicationWindow {
 
     // ---- backdrop grid -----------------------------------------------------
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: Qt.rgba(0.11, 0.33, 0.40, 0.14); strokeWidth: 1; fillColor: "transparent"
@@ -168,6 +169,7 @@ ApplicationWindow {
             opacity: 0.22
         }
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             anchors.fill: parent
             ShapePath {
                 strokeColor: "transparent"

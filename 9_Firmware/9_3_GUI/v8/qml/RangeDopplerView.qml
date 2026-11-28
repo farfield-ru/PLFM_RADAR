@@ -50,6 +50,7 @@ Item {
         }
         // CFAR / threshold detections as vector markers (one multi-segment path)
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             anchors.fill: parent
             visible: root.showDetections
             ShapePath {
@@ -77,6 +78,7 @@ Item {
             Behavior on x { enabled: !video.pinned; NumberAnimation { duration: 140 } }
             Behavior on y { enabled: !video.pinned; NumberAnimation { duration: 140 } }
             Shape {
+                preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: video.pinned ? theme.amber : Qt.rgba(1, 0.7, 0.25, 0.6)
                     strokeWidth: 1.5; fillColor: "transparent"

@@ -27,6 +27,7 @@ Slider {
         y: control.topPadding + control.availableHeight / 2 - height / 2
         width: 14; height: 14
         rotation: 45
+        antialiasing: true
         color: control.pressed ? theme.textBright : theme.bg
         border.color: !control.enabled ? theme.steel : control.visualFocus ? theme.textBright : control.accent
         border.width: 2

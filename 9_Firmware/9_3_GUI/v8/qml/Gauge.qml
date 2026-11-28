@@ -21,6 +21,7 @@ Item {
     Behavior on value { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: theme.grid; strokeWidth: 12; fillColor: "transparent"; capStyle: ShapePath.FlatCap
@@ -42,8 +43,8 @@ Item {
         Item {
             x: root.cx; y: root.cy
             rotation: -120 + index * 240 / root.segments
-            Rectangle { x: -1; y: -root.r - 8; width: 2; height: 16; color: theme.bg }
-            Rectangle { x: -0.5; y: -root.r + 10; width: 1; height: 5; color: theme.steel }
+            Rectangle { x: -1; y: -root.r - 8; width: 2; height: 16; color: theme.bg; antialiasing: true }
+            Rectangle { x: -0.5; y: -root.r + 10; width: 1; height: 5; color: theme.steel; antialiasing: true }
         }
     }
     // needle

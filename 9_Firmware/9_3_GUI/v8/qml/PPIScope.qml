@@ -43,6 +43,7 @@ Item {
 
     // ---- bezel ---------------------------------------------------------
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: theme.gridHi; strokeWidth: 1.5
@@ -80,6 +81,7 @@ Item {
 
     // ---- range rings + crosshair -------------------------------------
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: Qt.rgba(0.30, 1.0, 0.6, 0.22); strokeWidth: 1; fillColor: "transparent"
@@ -114,6 +116,7 @@ Item {
 
     // ---- bearing ticks + labels --------------------------------------
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: theme.cyanDim; strokeWidth: 1; fillColor: "transparent"
@@ -166,6 +169,7 @@ Item {
         width: 0; height: 0
         rotation: root.beamAz
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             visible: root.rotating
             x: -root.radius; y: -root.radius
             width: 2 * root.radius; height: width
@@ -188,6 +192,7 @@ Item {
             }
         }
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             visible: !root.rotating
             ShapePath {
                 readonly property real hw: radar.beamwidth / 2 * Math.PI / 180
@@ -213,6 +218,7 @@ Item {
     Repeater {
         model: root.trails ? tracks : null
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             required property var trail
             anchors.fill: parent
             ShapePath {
@@ -258,6 +264,7 @@ Item {
                 x: -0.75; y: 0
                 color: sym.color
                 transformOrigin: Item.Top
+                antialiasing: true
                 rotation: sym.azimuth + (sym.velocity > 0 ? 0 : 180)
             }
             Rectangle {   // tracked: open diamond; raw detection: small dot
@@ -267,6 +274,7 @@ Item {
                 border.color: sym.sel ? theme.amber : (sym.tracked ? theme.textBright : theme.green)
                 border.width: sym.sel ? 2 : 1.2
                 rotation: sym.tracked ? 45 : 0
+                antialiasing: true
                 radius: sym.tracked ? 0 : width / 2
             }
             Rectangle {

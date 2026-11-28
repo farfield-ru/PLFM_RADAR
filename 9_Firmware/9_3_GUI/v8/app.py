@@ -47,7 +47,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--fullscreen", action="store_true", help="start full screen")
     p.add_argument("--api", choices=["auto", *_GRAPHICS_APIS], default="auto",
                    help="scene-graph backend (auto = D3D11 on Windows, OpenGL/Vulkan on Linux)")
-    p.add_argument("--msaa", type=int, default=4, help="MSAA samples for vector edges (0 = off)")
+    p.add_argument("--msaa", type=int, default=0,
+                   help="MSAA samples (default 0: shapes use the anti-aliased curve renderer)")
     p.add_argument("--lang", choices=["auto", *LANGUAGES], default=None,
                    help="UI language (default: the saved choice, initially Russian)")
     p.add_argument("--reset-prefs", action="store_true", help="restore default preferences")

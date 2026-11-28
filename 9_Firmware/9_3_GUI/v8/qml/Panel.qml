@@ -19,6 +19,7 @@ Item {
     implicitHeight: 200
 
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
@@ -78,7 +79,7 @@ Item {
         x: root.cut + 6; y: 0; height: 34
         spacing: 9
         Rectangle {
-            width: 7; height: 7; rotation: 45
+            width: 7; height: 7; rotation: 45; antialiasing: true
             anchors.verticalCenter: parent.verticalCenter
             color: root.hazard ? theme.hazard : root.accent
         }

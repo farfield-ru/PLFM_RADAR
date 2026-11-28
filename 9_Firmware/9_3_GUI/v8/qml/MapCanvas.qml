@@ -118,6 +118,7 @@ Item {
 
     // ---- graticule (always; denser when offline) ------------------------
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: map.basemap === "none" ? theme.grid : Qt.rgba(0.11, 0.33, 0.40, 0.35)
@@ -145,6 +146,7 @@ Item {
     readonly property real siteY: sy(site.lat)
     readonly property real covPx: prefs.coverageKm * 1000 / mpp
     Shape {
+        preferredRendererType: Shape.CurveRenderer
         anchors.fill: parent
         ShapePath {
             strokeColor: Qt.rgba(1, 0.32, 0.32, 0.25); strokeWidth: 1; fillColor: "transparent"
@@ -188,6 +190,7 @@ Item {
     Repeater {
         model: tracks
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             id: trailShape
             required property var trail
             required property string color
@@ -313,6 +316,7 @@ Item {
     Item {
         x: map.width - 48; y: 14
         Shape {
+            preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeColor: theme.amber; fillColor: theme.amber; strokeWidth: 1
                 startX: 14; startY: 0
