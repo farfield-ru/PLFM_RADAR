@@ -51,12 +51,12 @@ Item {
                     }
                 }
                 Text {
-                    text: "AERIS-10"
+                    text: qsTr("AERIS-10")
                     color: theme.textBright; font.family: theme.mono; font.pixelSize: 22; font.bold: true; font.letterSpacing: 4
                 }
             }
             Text {
-                text: "RADAR CONSOLE · 10.5 GHz PLFM"
+                text: qsTr("RADAR CONSOLE · 10.5 GHz PLFM")
                 color: theme.textDim; font.family: theme.mono; font.pixelSize: 10; font.letterSpacing: 2
             }
         }
@@ -67,16 +67,16 @@ Item {
         Column {
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
-            Text { text: "SOURCE"; color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
+            Text { text: qsTr("SOURCE"); color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
             ASegment {
                 enabled: !bar.running
                 current: bar.sel
                 accent: theme.amber
                 options: [
-                    { value: "LIVE", label: "LIVE", tip: "Radar hardware over USB (FT2232H / FT601)" },
-                    { value: "MOCK", label: "MOCK", tip: "Built-in USB packet generator (no hardware)" },
-                    { value: "REPLAY", label: "REPLAY", tip: "Recorded data through the software FPGA" },
-                    { value: "SIM", label: "SIM", tip: "Offline demonstration: simulated frames and targets" }
+                    { value: "LIVE", label: qsTr("LIVE"), tip: qsTr("Radar hardware over USB (FT2232H / FT601)") },
+                    { value: "MOCK", label: qsTr("MOCK"), tip: qsTr("Built-in USB packet generator (no hardware)") },
+                    { value: "REPLAY", label: qsTr("REPLAY"), tip: qsTr("Recorded data through the software FPGA") },
+                    { value: "SIM", label: qsTr("SIM"), tip: qsTr("Offline demonstration: simulated frames and targets") }
                 ]
                 onActivated: function(v) { radar.setMode(v); }
             }
@@ -85,14 +85,14 @@ Item {
             visible: bar.sel === "LIVE" || bar.sel === "MOCK"
             Layout.alignment: Qt.AlignVCenter
             spacing: 3
-            Text { text: "USB INTERFACE"; color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
+            Text { text: qsTr("USB INTERFACE"); color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
             ACombo {
                 width: 150
                 enabled: !bar.running
                 model: radar.interfaces
                 currentIndex: Math.max(0, radar.interfaces.indexOf(prefs.iface))
                 onActivated: function(i) { prefs.iface = radar.interfaces[i]; }
-                tip: "FT2232H = production board, FT601 = premium board"
+                tip: qsTr("FT2232H = production board, FT601 = premium board")
             }
         }
         Column {
@@ -100,7 +100,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             Layout.maximumWidth: 360
             spacing: 3
-            Text { text: "REPLAY SOURCE"; color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
+            Text { text: qsTr("REPLAY SOURCE"); color: theme.textDim; font.family: theme.mono; font.pixelSize: 9; font.letterSpacing: 2 }
             Row {
                 spacing: 4
                 Rectangle {
@@ -109,14 +109,14 @@ Item {
                     Text {
                         anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                         verticalAlignment: Text.AlignVCenter
-                        text: prefs.replayPath !== "" ? prefs.replayPath : "(default) co-sim real data"
+                        text: prefs.replayPath !== "" ? prefs.replayPath : qsTr("(default) co-sim real data")
                         elide: Text.ElideLeft
                         color: prefs.replayPath !== "" ? theme.textBright : theme.textDim
                         font.family: theme.mono; font.pixelSize: 11
                     }
                 }
-                AButton { compact: true; text: "FILE"; enabled: !bar.running; tip: "HDF5 recording (.h5) or raw IQ (.npy)"; onClicked: bar.browseReplayFile() }
-                AButton { compact: true; text: "DIR"; enabled: !bar.running; tip: "Co-sim directory (doppler_map_i/q.npy)"; onClicked: bar.browseReplayFolder() }
+                AButton { compact: true; text: qsTr("FILE"); enabled: !bar.running; tip: qsTr("HDF5 recording (.h5) or raw IQ (.npy)"); onClicked: bar.browseReplayFile() }
+                AButton { compact: true; text: qsTr("DIR"); enabled: !bar.running; tip: qsTr("Co-sim directory (doppler_map_i/q.npy)"); onClicked: bar.browseReplayFolder() }
             }
         }
 
@@ -138,15 +138,15 @@ Item {
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                Text { text: bar.running ? radar.mode + " · RUNNING" : "IDLE"; color: bar.running ? theme.green : theme.steel; font.family: theme.mono; font.pixelSize: 12; font.bold: true }
-                Text { text: bar.running ? radar.fps.toFixed(1) + " fps" : "select a source"; color: theme.textDim; font.family: theme.mono; font.pixelSize: 10 }
+                Text { text: bar.running ? qsTr("%1 · RUNNING").arg(radar.modeLabel(radar.mode)) : qsTr("IDLE"); color: bar.running ? theme.green : theme.steel; font.family: theme.mono; font.pixelSize: 12; font.bold: true }
+                Text { text: bar.running ? qsTr("%1 fps").arg(radar.fps.toFixed(1)) : qsTr("select a source"); color: theme.textDim; font.family: theme.mono; font.pixelSize: 10 }
             }
             AButton {
                 width: 118; height: 38
-                text: bar.running ? "■ STOP" : "▶ START"
+                text: bar.running ? qsTr("■ STOP") : qsTr("▶ START")
                 primary: true
                 accent: bar.running ? theme.red : theme.green
-                tip: (bar.running ? "Stop the session" : "Start " + bar.sel) + "  [F5]"
+                tip: (bar.running ? qsTr("Stop the session") : qsTr("Start %1").arg(radar.modeLabel(bar.sel))) + "  [F5]"
                 onClicked: radar.toggleRun()
             }
             AButton {
@@ -155,8 +155,8 @@ Item {
                 checkable: true
                 checked: radar.recording
                 accent: theme.red
-                text: radar.recording ? "● " + Math.floor(radar.recordElapsed / 60) + ":" + ("0" + Math.floor(radar.recordElapsed % 60)).slice(-2) : "● REC"
-                tip: !radar.recordingAvailable ? "Recording needs h5py" : (radar.recording ? radar.recordPath + " · " + radar.recordFrames + " frames" : "Record frames to HDF5  [Ctrl+R]")
+                text: radar.recording ? "● " + Math.floor(radar.recordElapsed / 60) + ":" + ("0" + Math.floor(radar.recordElapsed % 60)).slice(-2) : qsTr("● REC")
+                tip: !radar.recordingAvailable ? qsTr("Recording needs h5py") : (radar.recording ? qsTr("%1 · %2 frames").arg(radar.recordPath).arg(radar.recordFrames) : qsTr("Record frames to HDF5") + "  [Ctrl+R]")
                 onClicked: { checked = Qt.binding(function() { return radar.recording; }); radar.toggleRecording(); }
             }
         }
@@ -176,12 +176,12 @@ Item {
                 Icon { name: "alert"; color: parent.parent.errs > 0 ? theme.red : parent.parent.warns > 0 ? theme.amber : theme.textDim; anchors.verticalCenter: parent.verticalCenter }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: parent.parent.parent.errs + " ERR"; color: parent.parent.parent.errs > 0 ? theme.red : theme.textDim; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
-                    Text { text: parent.parent.parent.warns + " WARN"; color: parent.parent.parent.warns > 0 ? theme.amber : theme.textDim; font.family: theme.mono; font.pixelSize: 11 }
+                    Text { text: qsTr("%1 ERR").arg(parent.parent.parent.errs); color: parent.parent.parent.errs > 0 ? theme.red : theme.textDim; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
+                    Text { text: qsTr("%1 WARN").arg(parent.parent.parent.warns); color: parent.parent.parent.warns > 0 ? theme.amber : theme.textDim; font.family: theme.mono; font.pixelSize: 11 }
                 }
             }
             MouseArea { id: alarmMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { logModel.acknowledge(); bar.openDiagnostics(); } }
-            ATip { visible: alarmMouse.containsMouse; text: "Open the log (clears the counters)" }
+            ATip { visible: alarmMouse.containsMouse; text: qsTr("Open the log (clears the counters)") }
         }
 
         // ---- clock ----
@@ -195,7 +195,7 @@ Item {
                     onTriggered: {
                         var d = new Date();
                         clock.text = d.toISOString().substr(11, 8) + "Z";
-                        local.text = "LOCAL " + d.toTimeString().substr(0, 8);
+                        local.text = qsTr("LOCAL %1").arg(d.toTimeString().substr(0, 8));
                     }
                 }
             }

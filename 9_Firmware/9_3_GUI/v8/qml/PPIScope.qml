@@ -106,7 +106,7 @@ Item {
             required property int index
             x: root.cx + 5
             y: root.cy - (index + 1) * root.ringStep * root.pxPerM + 2
-            text: ((index + 1) * root.ringStep) + " m"
+            text: qsTr("%1 m").arg((index + 1) * root.ringStep)
             color: Qt.rgba(0.30, 1.0, 0.6, 0.55)
             font.family: theme.mono; font.pixelSize: 11
         }
@@ -154,7 +154,7 @@ Item {
             readonly property real rr: root.radius + (root.compact ? 22 : 28)
             x: root.cx + rr * Math.sin(a) - width / 2
             y: root.cy - rr * Math.cos(a) - height / 2
-            text: index === 0 ? "N" : (index * 30).toString().padStart(3, "0")
+            text: index === 0 ? qsTr("N") : (index * 30).toString().padStart(3, "0")
             color: index === 0 ? theme.amber : theme.text
             font.family: theme.mono; font.pixelSize: root.compact ? 11 : 13; font.bold: index === 0
         }
@@ -289,7 +289,7 @@ Item {
             Text {
                 visible: root.labels && !root.compact && (sym.tracked || sym.sel)
                 x: 11; y: -6
-                text: Math.round(sym.range) + "m " + (sym.velocity >= 0 ? "+" : "") + sym.velocity.toFixed(0)
+                text: qsTr("%1 m").arg(Math.round(sym.range)) + " " + (sym.velocity >= 0 ? "+" : "") + sym.velocity.toFixed(0)
                 color: theme.textDim
                 font.family: theme.mono; font.pixelSize: 10
             }
@@ -339,23 +339,23 @@ Item {
     // ---- readouts ----------------------------------------------------
     Text {
         x: root.cx - root.side / 2 + 6; y: root.cy - root.side / 2 + 2
-        text: (root.rotating ? "BRG " : "BORESIGHT ") + root.beamAz.toFixed(1).padStart(5, "0") + "°"
+        text: (root.rotating ? qsTr("BRG %1°") : qsTr("BORESIGHT %1°")).arg(root.beamAz.toFixed(1).padStart(5, "0"))
         color: theme.green; font.family: theme.mono; font.pixelSize: root.compact ? 12 : 14; font.bold: true
     }
     Text {
         x: root.cx + root.side / 2 - width - 6; y: root.cy - root.side / 2 + 2
-        text: "RNG " + Math.round(root.rangeShown) + " m" + (root.zoom > 1 ? "  ×" + root.zoom : "")
+        text: qsTr("RNG %1 m").arg(Math.round(root.rangeShown)) + (root.zoom > 1 ? "  ×" + root.zoom : "")
         color: theme.green; font.family: theme.mono; font.pixelSize: root.compact ? 12 : 14; font.bold: true
     }
     Text {
         x: root.cx - root.side / 2 + 6; y: root.cy + root.side / 2 - height - 2
-        text: "TGT " + tracks.count
+        text: qsTr("TGT %1").arg(tracks.count)
         color: theme.text; font.family: theme.mono; font.pixelSize: 12
     }
     Text {
         x: root.cx + root.side / 2 - width - 6; y: root.cy + root.side / 2 - height - 2
-        text: root.hoverR >= 0 ? Math.round(root.hoverR) + " m / " + root.hoverAz.toFixed(1) + "°"
-                               : (root.rotating ? "ASSUMED " + prefs.ppiPeriod.toFixed(1) + " s/rev" : "FIXED BEAM")
+        text: root.hoverR >= 0 ? qsTr("%1 m / %2°").arg(Math.round(root.hoverR)).arg(root.hoverAz.toFixed(1))
+                               : (root.rotating ? qsTr("ASSUMED %1 s/rev").arg(prefs.ppiPeriod.toFixed(1)) : qsTr("FIXED BEAM"))
         color: root.hoverR >= 0 ? theme.cyan : theme.textDim
         font.family: theme.mono; font.pixelSize: 12
     }

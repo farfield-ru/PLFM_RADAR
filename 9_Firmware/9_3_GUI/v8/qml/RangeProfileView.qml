@@ -5,8 +5,8 @@ Chart {
     id: chart
     property bool showHold: true
     property real hoverX: -1
-    yTitle: "dB"
-    xTitle: "RANGE (m)"
+    yTitle: qsTr("dB")
+    xTitle: qsTr("RANGE (m)")
     yTicks: ticks(4, video.rpLoDb, video.rpHiDb, 0, "")
     xTicks: ticks(4, 0, radar.maxRange, 0, "")
 
@@ -30,9 +30,9 @@ Chart {
     Row {
         x: 8; y: 6; spacing: 16
         Row { spacing: 6; Rectangle { width: 14; height: 3; color: theme.cyan; anchors.verticalCenter: parent.verticalCenter }
-              Text { text: "LIVE"; color: theme.text; font.family: theme.mono; font.pixelSize: 11 } }
+              Text { text: qsTr("LIVE"); color: theme.text; font.family: theme.mono; font.pixelSize: 11 } }
         Row { visible: chart.showHold; spacing: 6; Rectangle { width: 14; height: 3; color: theme.amber; anchors.verticalCenter: parent.verticalCenter }
-              Text { text: "MAX HOLD"; color: theme.text; font.family: theme.mono; font.pixelSize: 11 } }
+              Text { text: qsTr("MAX HOLD"); color: theme.text; font.family: theme.mono; font.pixelSize: 11 } }
     }
     Rectangle {
         visible: chart.hoverX >= 0
@@ -49,8 +49,8 @@ Chart {
         Text {
             id: hr
             x: 7; y: 4
-            text: "R" + parent.bin + "  " + (parent.bin * radar.rangePerBin).toFixed(0) + " m  "
-                  + (video.rpLoDb + parent.lvl * (video.rpHiDb - video.rpLoDb)).toFixed(1) + " dB"
+            text: "R" + parent.bin + "  " + qsTr("%1 m").arg((parent.bin * radar.rangePerBin).toFixed(0)) + "  "
+                  + qsTr("%1 dB").arg((video.rpLoDb + parent.lvl * (video.rpHiDb - video.rpLoDb)).toFixed(1))
             color: theme.textBright; font.family: theme.mono; font.pixelSize: 11
         }
     }

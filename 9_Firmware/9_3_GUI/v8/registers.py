@@ -15,7 +15,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from PyQt6.QtCore import (
-    QAbstractListModel, QByteArray, QModelIndex, Qt, pyqtProperty, pyqtSignal, pyqtSlot,
+    QT_TRANSLATE_NOOP, QAbstractListModel, QByteArray, QCoreApplication, QModelIndex, Qt,
+    pyqtProperty, pyqtSignal, pyqtSlot,
 )
 
 from radar_protocol import Opcode
@@ -26,6 +27,28 @@ if TYPE_CHECKING:
 log = logging.getLogger("v8.registers")
 
 FPGA_CLOCK_HZ = 100e6   # chirp-timing registers count clk_100m cycles
+CTX = "Registers"       # translation context (labels are marked with QT_TRANSLATE_NOOP)
+
+
+_ON = QT_TRANSLATE_NOOP("Registers", "ON")
+_OFF = QT_TRANSLATE_NOOP("Registers", "OFF")
+_NONE = QT_TRANSLATE_NOOP("Registers", "NONE")
+_US = QT_TRANSLATE_NOOP("Registers", "{0:.2f} µs")
+_ALPHA = QT_TRANSLATE_NOOP("Registers", "alpha {0:.3f}")
+_ATTEN = QT_TRANSLATE_NOOP("Registers", "ATTEN {0}")
+_GAIN = QT_TRANSLATE_NOOP("Registers", "GAIN {0}")
+_CLAMP16 = QT_TRANSLATE_NOOP("Registers", "value clamped to 16 bits")
+_RANGE = QT_TRANSLATE_NOOP("Registers", "{name}: {value} out of range {lo}-{hi}")
+_BAD_PRESET = QT_TRANSLATE_NOOP("Registers", "not an AERIS-10 register preset (format={0!r})")
+_UNKNOWN = QT_TRANSLATE_NOOP("Registers", "unknown register {0}")
+_CLAMPED = QT_TRANSLATE_NOOP("Registers", "{0} clamped to {1}")
+_NOT_LOADED = QT_TRANSLATE_NOOP("Registers", "Preset not loaded: {0}")
+
+
+def tr(text: str) -> str:
+    """Translate a register-table string at display time (the table is built before
+    the translator is installed, so its strings are only marked, not translated)."""
+    return QCoreApplication.translate(CTX, text) if text else text
 
 
 @dataclass(frozen=True)
@@ -57,77 +80,127 @@ class RegisterSpec:
         return max(self.minimum, min(int(value), self.max_value))
 
     def describe(self, value: int) -> str:
-        """Human-readable rendering of *value* (enum label, mask bits, time)."""
+        """Human-readable rendering of *value* (enum label, mask bits, time), translated."""
         if self.kind == "bool":
-            return "ON" if value else "OFF"
+            return tr(_ON) if value else tr(_OFF)
         if self.kind == "enum":
-            return dict(self.options).get(value, f"{value}?")
+            label = dict(self.options).get(value)
+            return tr(label) if label else f"{value}?"
         if self.kind == "mask":
-            on = [lbl for bit, lbl in self.options if value & (1 << bit)]
-            return "+".join(on) if on else "NONE"
+            on = [tr(lbl) for bit, lbl in self.options if value & (1 << bit)]
+            return "+".join(on) if on else tr(_NONE)
         if self.kind == "cycles":
-            return f"{value / FPGA_CLOCK_HZ * 1e6:.2f} µs"
+            return tr(_US).format(value / FPGA_CLOCK_HZ * 1e6)
         if self.opcode == Opcode.CFAR_ALPHA:
-            return f"alpha {value / 16:.3f}"
+            return tr(_ALPHA).format(value / 16)
         if self.opcode == Opcode.GAIN_SHIFT:
-            direction = "ATTEN" if value & 0x8 else "GAIN"
-            return f"{direction} {value & 0x7}"
+            if value & 0x8:
+                return tr(_ATTEN).format(value & 0x7)
+            return tr(_GAIN).format(value & 0x7)
         return str(value)
 
 
 _OP = Opcode
 REGISTERS: tuple[RegisterSpec, ...] = (
     # ---- operation ---------------------------------------------------
-    RegisterSpec(_OP.RADAR_MODE, "Radar mode", "OPERATION", 2, 1, maximum=2, kind="enum",
-                 options=((0, "STM32"), (1, "AUTO-SCAN"), (2, "SINGLE CHIRP")),
-                 hint="00 STM32-driven, 01 free-running, 10 one chirp per trigger",
-                 readback="radar_mode"),
-    RegisterSpec(_OP.STREAM_CONTROL, "Stream enable", "OPERATION", 3, 0b111, kind="mask",
-                 options=((0, "RANGE"), (1, "DOPPLER"), (2, "CFAR")),
-                 hint="USB stream mask: bit0 range, bit1 Doppler, bit2 CFAR",
-                 readback="stream_ctrl"),
-    RegisterSpec(_OP.RANGE_MODE, "Range mode", "OPERATION", 2, 0, maximum=2, kind="enum",
-                 options=((0, "AUTO"), (1, "SHORT"), (2, "LONG")),
-                 readback="range_mode"),
+    RegisterSpec(
+        _OP.RADAR_MODE, QT_TRANSLATE_NOOP("Registers", "Radar mode"),
+        QT_TRANSLATE_NOOP("Registers", "OPERATION"), 2, 1, maximum=2, kind="enum",
+        options=((0, QT_TRANSLATE_NOOP("Registers", "STM32")),
+                 (1, QT_TRANSLATE_NOOP("Registers", "AUTO-SCAN")),
+                 (2, QT_TRANSLATE_NOOP("Registers", "SINGLE CHIRP"))),
+        hint=QT_TRANSLATE_NOOP("Registers",
+                               "00 STM32-driven, 01 free-running, 10 one chirp per trigger"),
+        readback="radar_mode"),
+    RegisterSpec(
+        _OP.STREAM_CONTROL, QT_TRANSLATE_NOOP("Registers", "Stream enable"),
+        QT_TRANSLATE_NOOP("Registers", "OPERATION"), 3, 0b111, kind="mask",
+        options=((0, QT_TRANSLATE_NOOP("Registers", "RANGE")),
+                 (1, QT_TRANSLATE_NOOP("Registers", "DOPPLER")),
+                 (2, QT_TRANSLATE_NOOP("Registers", "CFAR"))),
+        hint=QT_TRANSLATE_NOOP("Registers",
+                               "USB stream mask: bit0 range, bit1 Doppler, bit2 CFAR"),
+        readback="stream_ctrl"),
+    RegisterSpec(
+        _OP.RANGE_MODE, QT_TRANSLATE_NOOP("Registers", "Range mode"),
+        QT_TRANSLATE_NOOP("Registers", "OPERATION"), 2, 0, maximum=2, kind="enum",
+        options=((0, QT_TRANSLATE_NOOP("Registers", "AUTO")),
+                 (1, QT_TRANSLATE_NOOP("Registers", "SHORT")),
+                 (2, QT_TRANSLATE_NOOP("Registers", "LONG"))),
+        readback="range_mode"),
     # ---- waveform timing -----------------------------------------------
-    RegisterSpec(_OP.LONG_CHIRP, "Long chirp", "WAVEFORM", 16, 3000, kind="cycles",
+    RegisterSpec(_OP.LONG_CHIRP, QT_TRANSLATE_NOOP("Registers", "Long chirp"),
+                 QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 16, 3000, kind="cycles",
                  readback="long_chirp"),
-    RegisterSpec(_OP.LONG_LISTEN, "Long listen", "WAVEFORM", 16, 13700, kind="cycles",
+    RegisterSpec(_OP.LONG_LISTEN, QT_TRANSLATE_NOOP("Registers", "Long listen"),
+                 QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 16, 13700, kind="cycles",
                  readback="long_listen"),
-    RegisterSpec(_OP.GUARD, "Guard", "WAVEFORM", 16, 17540, kind="cycles", readback="guard"),
-    RegisterSpec(_OP.SHORT_CHIRP, "Short chirp", "WAVEFORM", 16, 50, kind="cycles",
+    RegisterSpec(_OP.GUARD, QT_TRANSLATE_NOOP("Registers", "Guard"),
+                 QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 16, 17540, kind="cycles",
+                 readback="guard"),
+    RegisterSpec(_OP.SHORT_CHIRP, QT_TRANSLATE_NOOP("Registers", "Short chirp"),
+                 QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 16, 50, kind="cycles",
                  readback="short_chirp"),
-    RegisterSpec(_OP.SHORT_LISTEN, "Short listen", "WAVEFORM", 16, 17450, kind="cycles",
+    RegisterSpec(_OP.SHORT_LISTEN, QT_TRANSLATE_NOOP("Registers", "Short listen"),
+                 QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 16, 17450, kind="cycles",
                  readback="short_listen"),
-    RegisterSpec(_OP.CHIRPS_PER_ELEV, "Chirps / elevation", "WAVEFORM", 6, 32, minimum=1,
-                 maximum=32, hint="FPGA clamps to the 32-chirp Doppler frame; ≠32 flags a mismatch",
-                 readback="chirps_per_elev"),
+    RegisterSpec(
+        _OP.CHIRPS_PER_ELEV, QT_TRANSLATE_NOOP("Registers", "Chirps / elevation"),
+        QT_TRANSLATE_NOOP("Registers", "WAVEFORM"), 6, 32, minimum=1, maximum=32,
+        hint=QT_TRANSLATE_NOOP("Registers",
+                               "FPGA clamps to the 32-chirp Doppler frame; ≠32 flags a mismatch"),
+        readback="chirps_per_elev"),
     # ---- signal processing ---------------------------------------------
-    RegisterSpec(_OP.DETECT_THRESHOLD, "Detect threshold", "PROCESSING", 16, 10000,
-                 hint="Simple-threshold detector level (CFAR off)",
-                 readback="cfar_threshold", sw_attr="detect_threshold"),
-    RegisterSpec(_OP.GAIN_SHIFT, "Digital gain", "PROCESSING", 4, 0,
-                 hint="[3] direction (1 = attenuate), [2:0] shift", sw_attr="gain_shift"),
-    RegisterSpec(_OP.MTI_ENABLE, "MTI canceller", "PROCESSING", 1, 0, kind="bool",
+    RegisterSpec(
+        _OP.DETECT_THRESHOLD, QT_TRANSLATE_NOOP("Registers", "Detect threshold"),
+        QT_TRANSLATE_NOOP("Registers", "PROCESSING"), 16, 10000,
+        hint=QT_TRANSLATE_NOOP("Registers", "Simple-threshold detector level (CFAR off)"),
+        readback="cfar_threshold", sw_attr="detect_threshold"),
+    RegisterSpec(
+        _OP.GAIN_SHIFT, QT_TRANSLATE_NOOP("Registers", "Digital gain"),
+        QT_TRANSLATE_NOOP("Registers", "PROCESSING"), 4, 0,
+        hint=QT_TRANSLATE_NOOP("Registers", "[3] direction (1 = attenuate), [2:0] shift"),
+        sw_attr="gain_shift"),
+    RegisterSpec(_OP.MTI_ENABLE, QT_TRANSLATE_NOOP("Registers", "MTI canceller"),
+                 QT_TRANSLATE_NOOP("Registers", "PROCESSING"), 1, 0, kind="bool",
                  sw_attr="mti_enable"),
-    RegisterSpec(_OP.DC_NOTCH_WIDTH, "DC notch width", "PROCESSING", 3, 0,
-                 hint="Zero-Doppler bins notched each side", sw_attr="dc_notch_width"),
+    RegisterSpec(
+        _OP.DC_NOTCH_WIDTH, QT_TRANSLATE_NOOP("Registers", "DC notch width"),
+        QT_TRANSLATE_NOOP("Registers", "PROCESSING"), 3, 0,
+        hint=QT_TRANSLATE_NOOP("Registers", "Zero-Doppler bins notched each side"),
+        sw_attr="dc_notch_width"),
     # ---- CFAR ----------------------------------------------------------
-    RegisterSpec(_OP.CFAR_ENABLE, "CFAR enable", "CFAR", 1, 0, kind="bool",
-                 hint="Off = simple threshold detector", sw_attr="cfar_enable"),
-    RegisterSpec(_OP.CFAR_MODE, "CFAR mode", "CFAR", 2, 0, maximum=2, kind="enum",
-                 options=((0, "CA"), (1, "GO"), (2, "SO")), sw_attr="cfar_mode"),
-    RegisterSpec(_OP.CFAR_GUARD, "Guard cells", "CFAR", 4, 2, sw_attr="cfar_guard"),
-    RegisterSpec(_OP.CFAR_TRAIN, "Training cells", "CFAR", 5, 8, minimum=1, sw_attr="cfar_train"),
-    RegisterSpec(_OP.CFAR_ALPHA, "Alpha (Q4.4)", "CFAR", 8, 0x30, hint="0x30 = 3.0",
-                 sw_attr="cfar_alpha"),
+    RegisterSpec(
+        _OP.CFAR_ENABLE, QT_TRANSLATE_NOOP("Registers", "CFAR enable"),
+        QT_TRANSLATE_NOOP("Registers", "CFAR"), 1, 0, kind="bool",
+        hint=QT_TRANSLATE_NOOP("Registers", "Off = simple threshold detector"),
+        sw_attr="cfar_enable"),
+    RegisterSpec(
+        _OP.CFAR_MODE, QT_TRANSLATE_NOOP("Registers", "CFAR mode"),
+        QT_TRANSLATE_NOOP("Registers", "CFAR"), 2, 0, maximum=2, kind="enum",
+        options=((0, QT_TRANSLATE_NOOP("Registers", "CA")),
+                 (1, QT_TRANSLATE_NOOP("Registers", "GO")),
+                 (2, QT_TRANSLATE_NOOP("Registers", "SO"))),
+        sw_attr="cfar_mode"),
+    RegisterSpec(_OP.CFAR_GUARD, QT_TRANSLATE_NOOP("Registers", "Guard cells"),
+                 QT_TRANSLATE_NOOP("Registers", "CFAR"), 4, 2, sw_attr="cfar_guard"),
+    RegisterSpec(_OP.CFAR_TRAIN, QT_TRANSLATE_NOOP("Registers", "Training cells"),
+                 QT_TRANSLATE_NOOP("Registers", "CFAR"), 5, 8, minimum=1, sw_attr="cfar_train"),
+    RegisterSpec(_OP.CFAR_ALPHA, QT_TRANSLATE_NOOP("Registers", "Alpha (Q4.4)"),
+                 QT_TRANSLATE_NOOP("Registers", "CFAR"), 8, 0x30,
+                 hint=QT_TRANSLATE_NOOP("Registers", "0x30 = 3.0"), sw_attr="cfar_alpha"),
     # ---- AGC -----------------------------------------------------------
-    RegisterSpec(_OP.AGC_ENABLE, "AGC enable", "AGC", 1, 0, kind="bool",
+    RegisterSpec(_OP.AGC_ENABLE, QT_TRANSLATE_NOOP("Registers", "AGC enable"),
+                 QT_TRANSLATE_NOOP("Registers", "AGC"), 1, 0, kind="bool",
                  readback="agc_enable", sw_attr="agc_enable"),
-    RegisterSpec(_OP.AGC_TARGET, "Peak target", "AGC", 8, 200, sw_attr="agc_target"),
-    RegisterSpec(_OP.AGC_ATTACK, "Attack step", "AGC", 4, 1, sw_attr="agc_attack"),
-    RegisterSpec(_OP.AGC_DECAY, "Decay step", "AGC", 4, 1, sw_attr="agc_decay"),
-    RegisterSpec(_OP.AGC_HOLDOFF, "Holdoff frames", "AGC", 4, 4, sw_attr="agc_holdoff"),
+    RegisterSpec(_OP.AGC_TARGET, QT_TRANSLATE_NOOP("Registers", "Peak target"),
+                 QT_TRANSLATE_NOOP("Registers", "AGC"), 8, 200, sw_attr="agc_target"),
+    RegisterSpec(_OP.AGC_ATTACK, QT_TRANSLATE_NOOP("Registers", "Attack step"),
+                 QT_TRANSLATE_NOOP("Registers", "AGC"), 4, 1, sw_attr="agc_attack"),
+    RegisterSpec(_OP.AGC_DECAY, QT_TRANSLATE_NOOP("Registers", "Decay step"),
+                 QT_TRANSLATE_NOOP("Registers", "AGC"), 4, 1, sw_attr="agc_decay"),
+    RegisterSpec(_OP.AGC_HOLDOFF, QT_TRANSLATE_NOOP("Registers", "Holdoff frames"),
+                 QT_TRANSLATE_NOOP("Registers", "AGC"), 4, 4, sw_attr="agc_holdoff"),
 )
 
 BY_OPCODE: dict[int, RegisterSpec] = {r.opcode: r for r in REGISTERS}
@@ -148,11 +221,12 @@ def validate(opcode: int, value: int) -> tuple[int, str]:
     spec = BY_OPCODE.get(opcode)
     if spec is None:
         if not 0 <= value <= 0xFFFF:
-            return max(0, min(value, 0xFFFF)), "value clamped to 16 bits"
+            return max(0, min(value, 0xFFFF)), tr(_CLAMP16)
         return value, ""
     clamped = spec.clamp(value)
     if clamped != value:
-        return clamped, f"{spec.name}: {value} out of range {spec.minimum}-{spec.max_value}"
+        return clamped, tr(_RANGE).format(
+            name=spec.name, value=value, lo=spec.minimum, hi=spec.max_value)
     return clamped, ""
 
 
@@ -215,10 +289,10 @@ class RegisterModel(QAbstractListModel):
         rb = self._readback.get(s.opcode, -1)
         return {
             "opcode": s.opcode, "opHex": f"0x{s.opcode:02X}", "name": s.name,
-            "label": s.label, "group": s.group, "bits": s.bits, "minimum": s.minimum,
+            "label": tr(s.label), "group": s.group, "bits": s.bits, "minimum": s.minimum,
             "maximum": s.max_value, "defaultValue": s.default, "kind": s.kind,
-            "options": [{"value": v, "label": lbl} for v, lbl in s.options],
-            "hint": s.hint, "value": val, "appliedValue": app, "readback": rb,
+            "options": [{"value": v, "label": tr(lbl)} for v, lbl in s.options],
+            "hint": tr(s.hint), "value": val, "appliedValue": app, "readback": rb,
             "dirty": self.is_dirty(s.opcode), "mismatch": rb >= 0 and app >= 0 and rb != app,
             "detail": s.describe(val), "readbackDetail": s.describe(rb) if rb >= 0 else "",
         }.get(f)
@@ -282,6 +356,15 @@ class RegisterModel(QAbstractListModel):
             if s.group not in seen:
                 seen.append(s.group)
         return seen
+
+    @pyqtSlot(str, result=str)
+    def groupTitle(self, group: str) -> str:
+        return tr(group)
+
+    def retranslate(self) -> None:
+        """Language changed: every row's display strings are stale."""
+        self.dataChanged.emit(self.index(0, 0), self.index(len(self._specs) - 1, 0), [])
+        self.changed.emit()
 
     @pyqtSlot(int, result="QVariantMap")
     def get(self, opcode: int) -> dict:
@@ -357,7 +440,7 @@ class RegisterModel(QAbstractListModel):
     def load_preset_dict(self, data: dict) -> list[str]:
         """Load register values from a preset; returns warnings (unknown keys, clamps)."""
         if data.get("format") != PRESET_FORMAT:
-            msg = f"not an AERIS-10 register preset (format={data.get('format')!r})"
+            msg = tr(_BAD_PRESET).format(data.get("format"))
             raise ValueError(msg)
         regs = data.get("registers", {})
         by_name = {s.name: s for s in self._specs}
@@ -365,11 +448,11 @@ class RegisterModel(QAbstractListModel):
         for name, raw in regs.items():
             s = by_name.get(name)
             if s is None:
-                warnings.append(f"unknown register {name}")
+                warnings.append(tr(_UNKNOWN).format(name))
                 continue
             v = s.clamp(int(raw))
             if v != int(raw):
-                warnings.append(f"{name} clamped to {v}")
+                warnings.append(tr(_CLAMPED).format(name, v))
             self._value[s.opcode] = v
         self.dataChanged.emit(self.index(0, 0), self.index(len(self._specs) - 1, 0), [])
         self.changed.emit()
@@ -393,6 +476,6 @@ class RegisterModel(QAbstractListModel):
             with open(path, encoding="utf-8") as fh:
                 warnings = self.load_preset_dict(json.load(fh))
         except (OSError, ValueError, TypeError) as exc:
-            return f"Preset not loaded: {exc}"
+            return tr(_NOT_LOADED).format(exc)
         log.info("Register preset loaded: %s", path)
         return "; ".join(warnings)

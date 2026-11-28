@@ -784,5 +784,106 @@ class TestController(unittest.TestCase):
         self.assertEqual(self.c.registers.value(Opcode.LONG_CHIRP), 2500)
 
 
+# =============================================================================
+# Translations (Qt Linguist catalogue in v8/translations)
+# =============================================================================
+_TS = Path(__file__).resolve().parent / "v8" / "translations" / "aeris10_ru.ts"
+_PLACEHOLDER = __import__("re").compile(r"%\d|\{[^{}]*\}")
+
+
+def _ts_messages(path):
+    import xml.etree.ElementTree as ET
+    out = []
+    for ctx in ET.parse(path).getroot().iter("context"):
+        name = ctx.findtext("name")
+        for m in ctx.iter("message"):
+            tr = m.find("translation")
+            out.append((name, m.findtext("source"), tr.text or "", tr.get("type", "")))
+    return out
+
+
+class TestTranslationCatalogue(unittest.TestCase):
+    def test_every_message_translated(self):
+        msgs = _ts_messages(_TS)
+        self.assertGreater(len(msgs), 500)
+        todo = [(c, s) for c, s, t, typ in msgs if not t or typ in ("unfinished", "vanished",
+                                                                       "obsolete")]
+        self.assertEqual(todo, [])
+
+    def test_placeholders_preserved(self):
+        bad = [(c, s, t) for c, s, t, _ in _ts_messages(_TS)
+               if sorted(_PLACEHOLDER.findall(s)) != sorted(_PLACEHOLDER.findall(t))]
+        self.assertEqual(bad, [])
+
+    def test_catalogue_matches_sources(self):
+        """Re-extract with lupdate: no marked string may be missing from the .ts."""
+        import shutil
+        import subprocess
+        exe = (shutil.which("pyside6-lupdate")
+               or str(Path(sys.executable).parent / "pyside6-lupdate"))
+        if not Path(exe).exists():
+            self.skipTest("pyside6-lupdate not installed (pip install pyside6-essentials)")
+        gui = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as d:
+            fresh = Path(d) / "fresh.ts"
+            files = [str(p) for p in sorted((gui / "v8").glob("*.py"))]
+            files += [str(p) for p in sorted((gui / "v8" / "qml").glob("*.qml"))]
+            subprocess.run([exe, *files, "-ts", str(fresh)], check=True, capture_output=True)
+            have = {(c, s) for c, s, _, _ in _ts_messages(_TS)}
+            need = {(c, s) for c, s, _, _ in _ts_messages(fresh)}
+        self.assertEqual(sorted(need - have), [], "run lupdate and translate the new strings")
+
+
+@unittest.skipUnless(_pyqt6_available(), "PyQt6 not installed")
+class TestTranslationsRuntime(unittest.TestCase):
+    def setUp(self):
+        from PyQt6.QtCore import QCoreApplication
+        from v8.i18n import Translations
+        self.app = _app()
+        self.translate = QCoreApplication.translate
+        self.tr = Translations(self.app)
+
+    def tearDown(self):
+        self.tr.apply("en")
+
+    def test_compiled_catalogue_loads(self):
+        self.assertEqual(self.tr.apply("ru"), "ru")
+        self.assertEqual(self.translate("RadarConsole", "LIVE"), "РЛС")
+        self.assertEqual(self.translate("Main", "Settings"), "Настройки")
+        self.assertEqual(self.tr.apply("en"), "en")
+        self.assertEqual(self.translate("RadarConsole", "LIVE"), "LIVE")
+
+    def test_unknown_language_falls_back(self):
+        from v8.i18n import resolve
+        self.assertEqual(resolve("ru"), "ru")
+        self.assertIn(resolve("xx"), ("en", "ru"))      # auto-detect: system language or English
+
+    def test_backend_strings_follow_language(self):
+        from v8.registers import BY_OPCODE, RegisterModel
+        self.tr.apply("ru")
+        spec = BY_OPCODE[Opcode.CFAR_ENABLE]
+        self.assertEqual(spec.describe(1), "ВКЛ")
+        self.assertEqual(BY_OPCODE[Opcode.LONG_CHIRP].describe(3000), "30.00 мкс")
+        m = RegisterModel(lambda op, v: True)
+        self.assertEqual(m.get(Opcode.RADAR_MODE)["label"], "Режим РЛС")
+        self.assertEqual(m.groupTitle("WAVEFORM"), "ЗОНДИРУЮЩИЙ СИГНАЛ")
+        self.tr.apply("en")
+        self.assertEqual(m.get(Opcode.RADAR_MODE)["label"], "Radar mode")
+
+    def test_console_switches_language(self):
+        with tempfile.TemporaryDirectory() as d:
+            c, _ = _console(d)
+            c._i18n = self.tr
+            calls = []
+            c.set_retranslate(lambda: calls.append(1))
+            c.setLanguage("ru")
+            self.assertEqual((c.language, c.modeLabel("REPLAY"), calls), ("ru", "ВОСПР", [1]))
+            self.assertEqual(c.prefs.get("language"), "ru")
+            c.setLanguage("en")
+            self.assertEqual(c.modeLabel("REPLAY"), "REPLAY")
+            c.set_retranslate(None)
+            c.shutdown()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QObject, QTimer, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, QObject, QTimer, pyqtSignal
 
 from radar_protocol import (
     HDF5_AVAILABLE, DataRecorder, FT601Connection, FT2232HConnection, RadarFrame,
@@ -241,7 +241,7 @@ class RadarSession(QObject):
         """Start *mode*; raises :class:`SessionError` with an operator message on failure."""
         mode = mode.upper()
         if mode not in MODES:
-            msg = f"Unknown mode {mode!r}"
+            msg = QCoreApplication.translate("Session", "Unknown mode {0}").format(mode)
             raise SessionError(msg)
         self.stop()
         self.frames = self.errors = self.status_packets = self.commands_sent = 0
@@ -259,7 +259,8 @@ class RadarSession(QObject):
             raise
         except (OSError, ValueError, RuntimeError, ImportError) as exc:
             self._teardown()
-            msg = f"{mode} start failed: {exc}"
+            msg = QCoreApplication.translate(
+                "Session", "{mode} start failed: {error}").format(mode=mode, error=exc)
             raise SessionError(msg) from exc
         self._mode = mode
         self._state = RUNNING
@@ -322,10 +323,14 @@ class RadarSession(QObject):
         cls = FT601Connection if interface == "FT601" else FT2232HConnection
         conn = cls(mock=mock)
         if not conn.open():
-            hint = ("install pyftdi and check the FT2232H USB link / udev rules"
-                    if cls is FT2232HConnection else
-                    "install FTDI's ftd3xx driver and check the FT601 link")
-            msg = f"Cannot open {interface}: {hint}"
+            if cls is FT2232HConnection:
+                hint = QCoreApplication.translate(
+                    "Session", "install pyftdi and check the FT2232H USB link / udev rules")
+            else:
+                hint = QCoreApplication.translate(
+                    "Session", "install FTDI's ftd3xx driver and check the FT601 link")
+            msg = QCoreApplication.translate(
+                "Session", "Cannot open {iface}: {hint}").format(iface=interface, hint=hint)
             raise SessionError(msg)
         self._connection = conn
         self._interface = interface
@@ -345,10 +350,12 @@ class RadarSession(QObject):
         try:
             from v7.software_fpga import SoftwareFPGA
         except ImportError as exc:
-            msg = f"Replay needs v7.software_fpga (golden_reference.py): {exc}"
+            msg = QCoreApplication.translate(
+                "Session", "Replay needs v7.software_fpga (golden_reference.py): {0}").format(
+                exc)
             raise SessionError(msg) from exc
         if not Path(path).exists():
-            msg = f"Replay source not found: {path}"
+            msg = QCoreApplication.translate("Session", "Replay source not found: {0}").format(path)
             raise SessionError(msg)
         fpga = SoftwareFPGA()
         engine = ReplayEngine(path, fpga)
@@ -356,7 +363,7 @@ class RadarSession(QObject):
             fpga.set_cfar_enable(True)  # as V7: avoids thousands of threshold hits on raw IQ
         if engine.total_frames == 0:
             engine.close()
-            msg = f"No frames in {path}"
+            msg = QCoreApplication.translate("Session", "No frames in {0}").format(path)
             raise SessionError(msg)
         self._replay_engine = engine
         self.software_fpga = fpga
@@ -463,17 +470,18 @@ class RadarSession(QObject):
         if warning:
             log.warning(warning)
         if not self.running:
-            return False, "Not connected"
+            return False, QCoreApplication.translate("Session", "Not connected")
         if self._mode == "SIM":
-            return False, "SIM mode has no FPGA"
+            return False, QCoreApplication.translate("Session", "SIM mode has no FPGA")
         if self._mode == "REPLAY":
             return self._send_software(opcode, value)
         if self._connection is None or not self._connection.is_open:
-            return False, "Connection closed"
+            return False, QCoreApplication.translate("Session", "Connection closed")
         ok = self._connection.write(RadarProtocol.build_command(opcode, value))
         if not ok:
             log.error("Write failed: 0x%02X = %d", opcode, value)
-            return False, f"USB write failed (0x{opcode:02X})"
+            return False, QCoreApplication.translate(
+                "Session", "USB write failed (0x{0:02X})").format(opcode)
         self.commands_sent += 1
         log.info("CMD 0x%02X = %d", opcode, value)
         return True, warning or f"0x{opcode:02X} = {value}"
@@ -481,7 +489,7 @@ class RadarSession(QObject):
     def _send_software(self, opcode: int, value: int) -> tuple[bool, str]:
         fpga = self.software_fpga
         if fpga is None:
-            return False, "No software FPGA"
+            return False, QCoreApplication.translate("Session", "No software FPGA")
         dispatch = {
             0x03: fpga.set_detect_threshold, 0x16: fpga.set_gain_shift,
             0x21: fpga.set_cfar_guard, 0x22: fpga.set_cfar_train,
@@ -497,14 +505,16 @@ class RadarSession(QObject):
         }
         handler = dispatch.get(opcode)
         if handler is None:
-            return False, f"0x{opcode:02X} not modelled by SoftwareFPGA"
+            return False, QCoreApplication.translate(
+                "Session", "0x{0:02X} not modelled by SoftwareFPGA").format(opcode)
         handler(value)
         self.commands_sent += 1
         log.info("SoftwareFPGA 0x%02X = %d", opcode, value)
         self.softwareFpgaChanged.emit()
         if isinstance(self._worker, ReplayWorker) and not self._replay_playing:
             self._worker.seek(self._worker.current_index)   # show the effect immediately
-        return True, f"SW-FPGA 0x{opcode:02X} = {value}"
+        return True, QCoreApplication.translate(
+            "Session", "SW-FPGA 0x{0:02X} = {1}").format(opcode, value)
 
     # ==================================================================
     # replay transport
@@ -556,7 +566,7 @@ class RadarSession(QObject):
     def start_recording(self, directory: str) -> str:
         """Start HDF5 recording into *directory*; returns the file path."""
         if not HDF5_AVAILABLE:
-            msg = "Recording needs h5py (pip install h5py)"
+            msg = QCoreApplication.translate("Session", "Recording needs h5py (pip install h5py)")
             raise SessionError(msg)
         if self.recording:
             return self._record_path
@@ -564,12 +574,13 @@ class RadarSession(QObject):
         try:
             d.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            msg = f"Cannot create recording folder {d}: {exc}"
+            msg = QCoreApplication.translate(
+                "Session", "Cannot create recording folder {0}: {1}").format(d, exc)
             raise SessionError(msg) from exc
         path = d / time.strftime("aeris10_%Y%m%d_%H%M%S.h5")
         self._recorder.start(str(path))
         if not self._recorder.recording:
-            msg = f"Cannot open {path} for writing"
+            msg = QCoreApplication.translate("Session", "Cannot open {0} for writing").format(path)
             raise SessionError(msg)
         self._record_path = str(path)
         self._record_started = time.monotonic()

@@ -13,3 +13,7 @@ numpy>=1.24
 # h5py>=3.10          # HDF5 recording and replay of recordings
 # scikit-learn>=1.3   # DBSCAN clustering (host DSP)
 # filterpy>=1.4       # Kalman tracking (host DSP)
+
+# Development only, for updating translations (pyside6-lupdate / pyside6-lrelease;
+# see v8/i18n.py). The console itself loads the committed .qm with PyQt6.
+# pyside6-essentials>=6.6

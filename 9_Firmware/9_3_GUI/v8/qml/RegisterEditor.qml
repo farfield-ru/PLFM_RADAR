@@ -46,7 +46,7 @@ RowLayout {
     Component {
         id: boolEd
         AToggle {
-            text: ed.r.value ? "ON" : "OFF"
+            text: ed.r.value ? qsTr("ON") : qsTr("OFF")
             checked: ed.r.value === 1
             accent: ed.r.dirty ? theme.amber : theme.cyan
             onToggled: registers.setValue(ed.opcode, checked ? 1 : 0)
@@ -106,18 +106,18 @@ RowLayout {
     Text {
         Layout.preferredWidth: ed.showDetail ? 110 : 60
         Layout.fillWidth: true
-        text: ed.r.readback >= 0 ? "RB " + ed.r.readbackDetail : (ed.r.appliedValue >= 0 ? "SENT" : "")
+        text: ed.r.readback >= 0 ? qsTr("RB %1").arg(ed.r.readbackDetail) : (ed.r.appliedValue >= 0 ? qsTr("SENT") : "")
         color: ed.r.mismatch ? theme.red : (ed.r.readback >= 0 ? theme.green : theme.textDim)
         font.family: theme.mono; font.pixelSize: 11; font.bold: ed.r.mismatch === true
         elide: Text.ElideRight
     }
     AButton {
         compact: true
-        text: "SET"
+        text: qsTr("SET")
         enabled: radar.acceptsCommands
         primary: ed.r.dirty === true && radar.acceptsCommands
         accent: theme.amber
-        tip: radar.acceptsCommands ? "Write " + (ed.r.name || "") + " = " + ed.r.value : "Connect LIVE, MOCK or REPLAY to write registers"
+        tip: radar.acceptsCommands ? qsTr("Write %1 = %2").arg(ed.r.name || "").arg(ed.r.value) : qsTr("Connect LIVE, MOCK or REPLAY to write registers")
         onClicked: registers.apply(ed.opcode)
     }
 }

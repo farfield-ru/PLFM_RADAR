@@ -6,7 +6,10 @@ import logging
 import time
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QObject, QTimer, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import (
+    QT_TRANSLATE_NOOP, QCoreApplication, QObject, QTimer, QUrl, pyqtProperty, pyqtSignal,
+    pyqtSlot,
+)
 
 from radar_protocol import NUM_DOPPLER_BINS, NUM_RANGE_BINS
 from v7.models import (
@@ -15,6 +18,7 @@ from v7.models import (
 )
 from v7.processing import RadarProcessor
 
+from . import i18n
 from . import registers as regs
 from .agc import AgcMonitor
 from .beam import BeamTool
@@ -25,6 +29,8 @@ from .session import DEFAULT_REPLAY, INTERFACES, MODES, RadarSession, SessionErr
 from .tiles import SERVERS, TileStore
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from radar_protocol import RadarFrame, StatusResponse
 
     from .prefs import Prefs
@@ -32,6 +38,27 @@ if TYPE_CHECKING:
 log = logging.getLogger("v8.console")
 
 SELF_TESTS = ("T0 BRAM", "T1 CIC", "T2 FFT", "T3 ARITH", "T4 ADC")
+# operator-facing names of the source modes and colour maps (keys stay English)
+MODE_LABELS = {
+    "LIVE": QT_TRANSLATE_NOOP("RadarConsole", "LIVE"),
+    "MOCK": QT_TRANSLATE_NOOP("RadarConsole", "MOCK"),
+    "REPLAY": QT_TRANSLATE_NOOP("RadarConsole", "REPLAY"),
+    "SIM": QT_TRANSLATE_NOOP("RadarConsole", "SIM"),
+}
+COLORMAP_LABELS = {
+    "thermal": QT_TRANSLATE_NOOP("RadarConsole", "thermal"),
+    "ember": QT_TRANSLATE_NOOP("RadarConsole", "ember"),
+    "green": QT_TRANSLATE_NOOP("RadarConsole", "green"),
+    "gray": QT_TRANSLATE_NOOP("RadarConsole", "gray"),
+    "spectral": QT_TRANSLATE_NOOP("RadarConsole", "spectral"),
+}
+
+
+def _t(text: str) -> str:
+    """Translate a string marked with QT_TRANSLATE_NOOP("RadarConsole", ...)."""
+    return QCoreApplication.translate("RadarConsole", text)
+
+
 _DSP_KEYS = ("dspClustering", "dspEps", "dspMinSamples", "dspTracking")
 _SITE_KEYS = ("siteLat", "siteLon", "siteAlt", "siteHeading")
 
@@ -47,11 +74,15 @@ class RadarConsole(QObject):
     gpsChanged = pyqtSignal()
     siteChanged = pyqtSignal()
     notice = pyqtSignal(str, str)          # level ("info" | "ok" | "warn" | "error"), text
+    languageChanged = pyqtSignal()
 
     def __init__(self, prefs: Prefs, provider: LiveImageProvider,
-                 tiles: TileStore | None = None, parent: QObject | None = None) -> None:
+                 tiles: TileStore | None = None, translations: i18n.Translations | None = None,
+                 parent: QObject | None = None) -> None:
         super().__init__(parent)
         self.prefs = prefs
+        self._i18n = translations
+        self._retranslate: Callable[[], None] | None = None
         self._tiles = tiles
         self._wf = WaveformConfig()
         self._settings = RadarSettings()
@@ -156,11 +187,13 @@ class RadarConsole(QObject):
 
     def _on_register_applied(self, opcode: int, value: int) -> None:
         if opcode == regs.Opcode.CHIRPS_PER_ELEV and value != 32:
-            self.notice.emit("warn", "Chirps/elevation ≠ 32: FPGA flags a frame-size mismatch")
+            self.notice.emit("warn", self.tr(
+                "Chirps/elevation ≠ 32: FPGA flags a frame-size mismatch"))
 
     def _send_register(self, opcode: int, value: int) -> bool:
         ok, msg = self.session.send_command(opcode, value)
-        self.notice.emit("ok" if ok else "error", msg if ok else f"Not sent: {msg}")
+        self.notice.emit("ok" if ok else "error",
+                         msg if ok else self.tr("Not sent: {0}").format(msg))
         return ok
 
     def _ppi_returns(self) -> list[PPIReturn] | None:
@@ -235,7 +268,8 @@ class RadarConsole(QObject):
             log.error("%s", exc)
             self.notice.emit("error", str(exc))
             return
-        self.notice.emit("ok", f"{self.session.mode} running: {self.session.source_label}")
+        self.notice.emit("ok", self.tr("{mode} running: {source}").format(
+            mode=self.modeLabel(self.session.mode), source=self.session.source_label))
 
     @pyqtSlot()
     def stop(self) -> None:
@@ -264,7 +298,8 @@ class RadarConsole(QObject):
         if ok and name == "selfTest":
             self._self_test_valid = False
             QTimer.singleShot(300, lambda: self.sendAction("selfTestRead"))
-        self.notice.emit("ok" if ok else "error", msg if ok else f"Not sent: {msg}")
+        self.notice.emit("ok" if ok else "error",
+                         msg if ok else self.tr("Not sent: {0}").format(msg))
         return ok
 
     @pyqtSlot(str, str, result=str)
@@ -274,9 +309,9 @@ class RadarConsole(QObject):
             opcode = int(opcode_hex, 16)
             value = int(value_text, 0)
         except ValueError:
-            return "Opcode must be hex (e.g. 26), value decimal or 0x-hex"
+            return self.tr("Opcode must be hex (e.g. 26), value decimal or 0x-hex")
         if not (0 <= opcode <= 0xFF and 0 <= value <= 0xFFFF):
-            return "Opcode 0x00-0xFF, value 0-65535"
+            return self.tr("Opcode 0x00-0xFF, value 0-65535")
         ok, msg = self.session.send_command(opcode, value)
         if ok and opcode in regs.BY_OPCODE:
             self.registers.setValue(opcode, value)
@@ -287,7 +322,7 @@ class RadarConsole(QObject):
     @pyqtSlot()
     def addSimTarget(self) -> None:
         if not self.session.add_sim_target():
-            self.notice.emit("warn", "Add target needs SIM mode")
+            self.notice.emit("warn", self.tr("Add target needs SIM mode"))
 
     # ---- replay ------------------------------------------------------
     @pyqtSlot()
@@ -319,17 +354,18 @@ class RadarConsole(QObject):
         if s.recording:
             path, n = s.record_path, s.record_frames
             s.stop_recording()
-            self.notice.emit("ok", f"Recording saved: {path} ({n} frames)")
+            self.notice.emit("ok", self.tr("Recording saved: {path} ({n} frames)").format(
+                path=path, n=n))
             return
         if not s.running:
-            self.notice.emit("warn", "Start a session before recording")
+            self.notice.emit("warn", self.tr("Start a session before recording"))
             return
         try:
             path = s.start_recording(str(self.prefs.get("recordDir")))
         except SessionError as exc:
             self.notice.emit("error", str(exc))
             return
-        self.notice.emit("info", f"Recording to {path}")
+        self.notice.emit("info", self.tr("Recording to {0}").format(path))
 
     # ---- GPS ---------------------------------------------------------
     @pyqtSlot(result="QVariantList")
@@ -340,12 +376,12 @@ class RadarConsole(QObject):
     @pyqtSlot(int)
     def connectGps(self, index: int) -> None:
         if not 0 <= index < len(self._gps_devices):
-            self.notice.emit("warn", "Select an STM32 GPS device first")
+            self.notice.emit("warn", self.tr("Select an STM32 GPS device first"))
             return
         if self.session.open_gps(self._gps_devices[index]):
-            self.notice.emit("ok", f"GPS: {self.session.gps_device}")
+            self.notice.emit("ok", self.tr("GPS: {0}").format(self.session.gps_device))
         else:
-            self.notice.emit("error", "Could not open the STM32 GPS device")
+            self.notice.emit("error", self.tr("Could not open the STM32 GPS device"))
 
     @pyqtSlot()
     def disconnectGps(self) -> None:
@@ -363,11 +399,12 @@ class RadarConsole(QObject):
     @pyqtSlot(float, float)
     def setSite(self, lat: float, lon: float) -> None:
         if self.session.gps_connected:
-            self.notice.emit("warn", "Site follows GPS while the STM32 link is connected")
+            self.notice.emit("warn", self.tr(
+                "Site follows GPS while the STM32 link is connected"))
             return
         self.prefs.set("siteLat", round(lat, 7))
         self.prefs.set("siteLon", round(lon, 7))
-        self.notice.emit("info", f"Site set to {lat:.6f}, {lon:.6f}")
+        self.notice.emit("info", self.tr("Site set to {0:.6f}, {1:.6f}").format(lat, lon))
 
     # ---- misc --------------------------------------------------------
     @pyqtSlot("QVariant", result=str)
@@ -385,13 +422,50 @@ class RadarConsole(QObject):
     @pyqtSlot()
     def resetPreferences(self) -> None:
         self.prefs.reset()
-        self.notice.emit("info", "Preferences restored to defaults")
+        self.notice.emit("info", self.tr("Preferences restored to defaults"))
 
     @pyqtSlot(str, result=str)
     def saveLog(self, path: str) -> str:
         err = self.log_model.saveTo(path)
-        self.notice.emit("error" if err else "ok", err or f"Log saved: {path}")
+        self.notice.emit("error" if err else "ok", err or self.tr("Log saved: {0}").format(path))
         return err
+
+    # ---- language ------------------------------------------------------
+    def set_retranslate(self, func: Callable[[], None] | None) -> None:
+        """QML engine hook (``QQmlEngine.retranslate``) for live language switching."""
+        self._retranslate = func
+
+    @pyqtSlot(str)
+    def setLanguage(self, code: str) -> None:
+        """Switch UI language now (``auto``, ``en``, ``ru``) and remember the choice."""
+        self.prefs.set("language", code)
+        if self._i18n is None:
+            return
+        self._i18n.apply(code)
+        if self._retranslate is not None:
+            self._retranslate()      # re-evaluates every qsTr() binding
+        self.registers.retranslate()
+        self.languageChanged.emit()
+        self.stateChanged.emit()
+        self.statusChanged.emit()
+        self.siteChanged.emit()
+
+    @pyqtProperty(str, notify=languageChanged)
+    def language(self) -> str:
+        return self._i18n.language if self._i18n is not None else i18n.SOURCE_LANGUAGE
+
+    @pyqtProperty("QVariantList", constant=True)
+    def languages(self) -> list:
+        return [{"code": "auto", "name": "Auto"}] + [
+            {"code": c, "name": n} for c, n in i18n.LANGUAGES.items()]
+
+    @pyqtSlot(str, result=str)
+    def modeLabel(self, mode: str) -> str:
+        return _t(MODE_LABELS[mode]) if mode in MODE_LABELS else mode
+
+    @pyqtProperty("QVariantList", notify=languageChanged)
+    def colormapLabels(self) -> list:
+        return [_t(COLORMAP_LABELS.get(k, k)) for k in self.display.colormaps]
 
     @pyqtSlot(bool)
     def setPpiActive(self, active: bool) -> None:
@@ -557,20 +631,28 @@ class RadarConsole(QObject):
     def beamwidth(self) -> float:
         return round(BeamTool.azimuth_beamwidth_deg(), 2)
 
-    @pyqtProperty("QVariantList", constant=True)
+    @pyqtProperty("QVariantList", notify=languageChanged)
     def waveform(self) -> list:
         wf = self._wf
         return [
-            {"k": "Carrier", "v": f"{wf.center_freq_hz / 1e9:.2f} GHz"},
-            {"k": "DDC rate", "v": f"{wf.sample_rate_hz / 1e6:.0f} MSPS"},
-            {"k": "Chirp BW", "v": f"{wf.bandwidth_hz / 1e6:.0f} MHz"},
-            {"k": "Long chirp", "v": f"{wf.chirp_duration_s * 1e6:.0f} µs"},
-            {"k": "PRI", "v": f"{wf.pri_s * 1e6:.0f} µs"},
-            {"k": "Range bin", "v": f"{wf.range_resolution_m:.2f} m"},
-            {"k": "Max range", "v": f"{wf.max_range_m:.0f} m"},
-            {"k": "Velocity bin", "v": f"{wf.velocity_resolution_mps:.2f} m/s"},
-            {"k": "Max velocity", "v": f"±{wf.max_velocity_mps:.1f} m/s"},
-            {"k": "Frame", "v": f"{wf.n_range_bins} x {wf.n_doppler_bins}"},
+            {"k": self.tr("Carrier"), "v": self.tr("{0:.2f} GHz").format(
+                wf.center_freq_hz / 1e9)},
+            {"k": self.tr("DDC rate"), "v": self.tr("{0:.0f} MSPS").format(
+                wf.sample_rate_hz / 1e6)},
+            {"k": self.tr("Chirp BW"), "v": self.tr("{0:.0f} MHz").format(
+                wf.bandwidth_hz / 1e6)},
+            {"k": self.tr("Long chirp"), "v": self.tr("{0:.0f} µs").format(
+                wf.chirp_duration_s * 1e6)},
+            {"k": self.tr("PRI"), "v": self.tr("{0:.0f} µs").format(wf.pri_s * 1e6)},
+            {"k": self.tr("Range bin"), "v": self.tr("{0:.2f} m").format(
+                wf.range_resolution_m)},
+            {"k": self.tr("Max range"), "v": self.tr("{0:.0f} m").format(
+                wf.max_range_m)},
+            {"k": self.tr("Velocity bin"), "v": self.tr("{0:.2f} m/s").format(
+                wf.velocity_resolution_mps)},
+            {"k": self.tr("Max velocity"), "v": self.tr("±{0:.1f} m/s").format(
+                wf.max_velocity_mps)},
+            {"k": self.tr("Frame"), "v": f"{wf.n_range_bins} x {wf.n_doppler_bins}"},
         ]
 
     # ---- FPGA status -------------------------------------------------
@@ -582,11 +664,13 @@ class RadarConsole(QObject):
     def selfTests(self) -> list:
         st = self._last_status
         if st is None or not self._self_test_valid:
-            state = "NO STATUS" if st is None else "NOT RUN"
+            state = self.tr("NO STATUS") if st is None else self.tr("NOT RUN")
             return [{"name": n, "state": state, "level": "idle"} for n in SELF_TESTS]
         if st.self_test_busy:
-            return [{"name": n, "state": "RUNNING", "level": "warn"} for n in SELF_TESTS]
-        return [{"name": n, "state": "PASS" if st.self_test_flags >> i & 1 else "FAIL",
+            running = self.tr("RUNNING")
+            return [{"name": n, "state": running, "level": "warn"} for n in SELF_TESTS]
+        ok, bad = self.tr("PASS"), self.tr("FAIL")
+        return [{"name": n, "state": ok if st.self_test_flags >> i & 1 else bad,
                  "level": "ok" if st.self_test_flags >> i & 1 else "bad"}
                 for i, n in enumerate(SELF_TESTS)]
 
@@ -605,27 +689,33 @@ class RadarConsole(QObject):
             return []
         by_op = regs.BY_OPCODE
         return [
-            {"k": "Radar mode", "v": by_op[regs.Opcode.RADAR_MODE].describe(st.radar_mode)},
-            {"k": "Stream", "v": f"{st.stream_ctrl:03b}"},
-            {"k": "Threshold", "v": str(st.cfar_threshold)},
-            {"k": "Long chirp/listen", "v": f"{st.long_chirp} / {st.long_listen}"},
-            {"k": "Guard", "v": str(st.guard)},
-            {"k": "Short chirp/listen", "v": f"{st.short_chirp} / {st.short_listen}"},
-            {"k": "Chirps/elev", "v": str(st.chirps_per_elev)},
-            {"k": "Range mode", "v": by_op[regs.Opcode.RANGE_MODE].describe(st.range_mode)},
-            {"k": "AGC", "v": "AUTO" if st.agc_enable else "MANUAL"},
+            {"k": self.tr("Radar mode"),
+             "v": by_op[regs.Opcode.RADAR_MODE].describe(st.radar_mode)},
+            {"k": self.tr("Stream"), "v": f"{st.stream_ctrl:03b}"},
+            {"k": self.tr("Threshold"), "v": str(st.cfar_threshold)},
+            {"k": self.tr("Long chirp/listen"), "v": f"{st.long_chirp} / {st.long_listen}"},
+            {"k": self.tr("Guard"), "v": str(st.guard)},
+            {"k": self.tr("Short chirp/listen"),
+             "v": f"{st.short_chirp} / {st.short_listen}"},
+            {"k": self.tr("Chirps/elev"), "v": str(st.chirps_per_elev)},
+            {"k": self.tr("Range mode"),
+             "v": by_op[regs.Opcode.RANGE_MODE].describe(st.range_mode)},
+            {"k": self.tr("AGC"),
+             "v": self.tr("AUTO") if st.agc_enable else self.tr("MANUAL")},
         ]
 
     # ---- environment -------------------------------------------------
-    @pyqtProperty("QVariantList", constant=True)
+    @pyqtProperty("QVariantList", notify=languageChanged)
     def dependencies(self) -> list:
         return [
-            {"name": "pyftdi", "ok": FTDI_AVAILABLE, "use": "FT2232H hardware link"},
-            {"name": "pyusb", "ok": USB_AVAILABLE, "use": "STM32 GPS link"},
-            {"name": "h5py", "ok": RadarSession.recording_available(), "use": "HDF5 record/replay"},
-            {"name": "scikit-learn", "ok": SKLEARN_AVAILABLE, "use": "DBSCAN clustering"},
-            {"name": "filterpy", "ok": FILTERPY_AVAILABLE, "use": "Kalman tracking"},
-            {"name": "scipy", "ok": SCIPY_AVAILABLE, "use": "host DSP extras"},
+            {"name": "pyftdi", "ok": FTDI_AVAILABLE, "use": self.tr("FT2232H hardware link")},
+            {"name": "pyusb", "ok": USB_AVAILABLE, "use": self.tr("STM32 GPS link")},
+            {"name": "h5py", "ok": RadarSession.recording_available(),
+             "use": self.tr("HDF5 record/replay")},
+            {"name": "scikit-learn", "ok": SKLEARN_AVAILABLE,
+             "use": self.tr("DBSCAN clustering")},
+            {"name": "filterpy", "ok": FILTERPY_AVAILABLE, "use": self.tr("Kalman tracking")},
+            {"name": "scipy", "ok": SCIPY_AVAILABLE, "use": self.tr("host DSP extras")},
         ]
 
     @pyqtProperty(bool, constant=True)

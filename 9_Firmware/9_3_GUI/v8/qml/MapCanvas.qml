@@ -180,7 +180,7 @@ Item {
     }
     Text {
         x: map.siteX + map.covPx * 0.7071 + 6; y: map.siteY - map.covPx * 0.7071 - 18
-        text: "COVERAGE " + prefs.coverageKm.toFixed(2) + " km"
+        text: qsTr("COVERAGE %1 km").arg(prefs.coverageKm.toFixed(2))
         color: "#FF8A80"; font.family: theme.mono; font.pixelSize: 11
     }
 
@@ -223,7 +223,7 @@ Item {
                 NumberAnimation { from: 0.9; to: 0.0; duration: 1800 }
             }
         }
-        Text { x: 14; y: 6; text: "AERIS-10 · " + map.site.source; color: theme.textBright; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
+        Text { x: 14; y: 6; text: "AERIS-10 · " + (map.site.source === "GPS" ? qsTr("GPS") : qsTr("MANUAL")); color: theme.textBright; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
     }
 
     // ---- targets ---------------------------------------------------------
@@ -233,7 +233,7 @@ Item {
             id: tgt
             required property int key
             required property string label
-            required property string cls
+            required property string clsLabel
             required property real lat
             required property real lon
             required property real snr
@@ -251,7 +251,7 @@ Item {
             }
             Text {
                 x: tgt.rad + 4; y: -tgt.rad - 4
-                text: tgt.label + " " + tgt.cls.toUpperCase()
+                text: tgt.label + " " + tgt.clsLabel.toUpperCase()
                 color: tgt.sel ? theme.amber : theme.text
                 font.family: theme.mono; font.pixelSize: 11; font.bold: tgt.sel
                 style: Text.Outline; styleColor: "#000000"
@@ -322,7 +322,7 @@ Item {
                 PathLine { x: 14; y: 0 }
             }
         }
-        Text { x: 9; y: 28; text: "N"; color: theme.amber; font.family: theme.mono; font.pixelSize: 13; font.bold: true }
+        Text { x: 9; y: 28; text: qsTr("N"); color: theme.amber; font.family: theme.mono; font.pixelSize: 13; font.bold: true }
     }
     Item {
         id: scaleBar
@@ -337,7 +337,7 @@ Item {
         Rectangle { width: scaleBar.len; height: 4; color: theme.textBright }
         Rectangle { width: scaleBar.len / 2; height: 4; color: theme.bg; border.color: theme.textBright; border.width: 1 }
         Text { y: 8; text: "0"; color: theme.text; font.family: theme.mono; font.pixelSize: 11 }
-        Text { x: scaleBar.len - width; y: 8; text: scaleBar.nice >= 1000 ? (scaleBar.nice / 1000) + " km" : scaleBar.nice + " m"; color: theme.text; font.family: theme.mono; font.pixelSize: 11 }
+        Text { x: scaleBar.len - width; y: 8; text: scaleBar.nice >= 1000 ? qsTr("%1 km").arg(scaleBar.nice / 1000) : qsTr("%1 m").arg(scaleBar.nice); color: theme.text; font.family: theme.mono; font.pixelSize: 11 }
     }
     Rectangle {
         visible: !isNaN(map.hoverLat)
@@ -349,7 +349,7 @@ Item {
             x: 8; y: 5
             readonly property var db: isNaN(map.hoverLat) ? ({ d: 0, b: 0 }) : map.distBearing(map.hoverLat, map.hoverLon)
             text: map.hoverLat.toFixed(6) + "°  " + map.hoverLon.toFixed(6) + "°\n"
-                  + (db.d >= 1000 ? (db.d / 1000).toFixed(2) + " km" : db.d.toFixed(0) + " m") + "  " + db.b.toFixed(1) + "° from site"
+                  + qsTr("%1  %2° from site").arg(db.d >= 1000 ? qsTr("%1 km").arg((db.d / 1000).toFixed(2)) : qsTr("%1 m").arg(db.d.toFixed(0))).arg(db.b.toFixed(1))
             color: theme.textBright; font.family: theme.mono; font.pixelSize: 11
         }
     }
@@ -358,8 +358,8 @@ Item {
         text: {
             var list = radar.basemaps;
             for (var i = 0; i < list.length; ++i)
-                if (list[i].key === map.basemap) return list[i].attribution + (radar.tilesOnline ? "" : "  · OFFLINE (cache)");
-            return "OFFLINE GRID";
+                if (list[i].key === map.basemap) return list[i].attribution + (radar.tilesOnline ? "" : "  · " + qsTr("OFFLINE (cache)"));
+            return qsTr("OFFLINE GRID");
         }
         color: theme.textDim; font.family: theme.mono; font.pixelSize: 10
         style: Text.Outline; styleColor: "#000000"

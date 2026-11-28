@@ -19,8 +19,8 @@ Item {
         id: chart
         anchors.fill: parent
         anchors.rightMargin: root.showColorBar ? 74 : 0
-        yTitle: "RANGE (m)"
-        xTitle: "DOPPLER BIN   ◂ LONG PRI 0-15 │ SHORT PRI 16-31 ▸"
+        yTitle: qsTr("RANGE (m)")
+        xTitle: qsTr("DOPPLER BIN   ◂ LONG PRI 0-15 │ SHORT PRI 16-31 ▸")
         yTicks: ticks(4, 0, radar.maxRange, 0, "")
         xTicks: {
             var out = [];
@@ -45,7 +45,7 @@ Item {
         Text {
             visible: !video.hasFrame
             anchors.centerIn: parent
-            text: radar.running ? "WAITING FOR FRAMES…" : "NO SOURCE — PRESS START"
+            text: radar.running ? qsTr("WAITING FOR FRAMES…") : qsTr("NO SOURCE — PRESS START")
             color: theme.textDim; font.family: theme.mono; font.pixelSize: 14; font.letterSpacing: 2
         }
         // CFAR / threshold detections as vector markers (one multi-segment path)
@@ -96,7 +96,7 @@ Item {
             }
             Text {
                 x: 18; y: -22
-                text: (video.pinned ? "PIN " : "PK ") + "R" + video.cutRangeBin + " D" + video.cutDopplerBin
+                text: (video.pinned ? qsTr("PIN") : qsTr("PK")) + " R" + video.cutRangeBin + " D" + video.cutDopplerBin
                 color: theme.amber; font.family: theme.mono; font.pixelSize: 11; font.bold: true
             }
         }
@@ -139,9 +139,9 @@ Item {
             Column {
                 id: ro
                 x: 8; y: 5
-                Text { text: "R " + root.hoverR + "  " + (root.hoverR * radar.rangePerBin).toFixed(0) + " m"; color: theme.textBright; font.family: theme.mono; font.pixelSize: 11 }
-                Text { text: "D " + root.hoverD + "  " + root.velOf(root.hoverD).toFixed(1) + " m/s"; color: theme.textBright; font.family: theme.mono; font.pixelSize: 11 }
-                Text { text: (root.hoverInfo.db !== undefined ? root.hoverInfo.db.toFixed(1) : "--") + " dB" + (root.hoverInfo.det ? "  ◆ DET" : ""); color: root.hoverInfo.det ? theme.green : theme.cyan; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
+                Text { text: "R " + root.hoverR + "  " + qsTr("%1 m").arg((root.hoverR * radar.rangePerBin).toFixed(0)); color: theme.textBright; font.family: theme.mono; font.pixelSize: 11 }
+                Text { text: "D " + root.hoverD + "  " + qsTr("%1 m/s").arg(root.velOf(root.hoverD).toFixed(1)); color: theme.textBright; font.family: theme.mono; font.pixelSize: 11 }
+                Text { text: qsTr("%1 dB").arg(root.hoverInfo.db !== undefined ? root.hoverInfo.db.toFixed(1) : "--") + (root.hoverInfo.det ? "  ◆ " + qsTr("DET") : ""); color: root.hoverInfo.det ? theme.green : theme.cyan; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
             }
         }
     }

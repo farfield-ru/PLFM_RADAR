@@ -9,8 +9,8 @@ from collections import deque
 from typing import Any
 
 from PyQt6.QtCore import (
-    QAbstractListModel, QByteArray, QModelIndex, QObject, Qt, QTimer, pyqtProperty, pyqtSignal,
-    pyqtSlot,
+    QT_TRANSLATE_NOOP, QAbstractListModel, QByteArray, QCoreApplication, QModelIndex, QObject, Qt,
+    QTimer, pyqtProperty, pyqtSignal, pyqtSlot,
 )
 
 from .theme import velocity_color
@@ -18,6 +18,16 @@ from .theme import velocity_color
 TRAIL_LENGTH = 30              # same as v7/map_widget.py maxTrailLength
 DETECTION_KEY_BASE = 1_000_000  # keys for untracked detections (track_id == -1)
 CLASSES = ("aircraft", "drone", "bird", "unknown")
+CLASS_LABELS = {
+    "aircraft": QT_TRANSLATE_NOOP("TrackModel", "aircraft"),
+    "drone": QT_TRANSLATE_NOOP("TrackModel", "drone"),
+    "bird": QT_TRANSLATE_NOOP("TrackModel", "bird"),
+    "unknown": QT_TRANSLATE_NOOP("TrackModel", "unknown"),
+}
+
+
+def class_label(cls: str) -> str:
+    return QCoreApplication.translate("TrackModel", CLASS_LABELS.get(cls, cls))
 
 
 def _role_table(fields: tuple[str, ...]) -> dict[int, bytes]:
@@ -37,7 +47,7 @@ class TrackModel(QAbstractListModel):
     selectionChanged = pyqtSignal()
 
     FIELDS = ("key", "label", "tracked", "range", "velocity", "azimuth", "elevation", "snr",
-              "cls", "color", "lat", "lon", "trail")
+              "cls", "clsLabel", "color", "lat", "lon", "trail")
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -81,6 +91,7 @@ class TrackModel(QAbstractListModel):
             "range": round(float(t.range), 1), "velocity": round(float(t.velocity), 2),
             "azimuth": round(float(t.azimuth), 2), "elevation": round(float(t.elevation), 2),
             "snr": round(float(t.snr), 1), "cls": t.classification,
+            "clsLabel": class_label(t.classification),
             "color": velocity_color(float(t.velocity)),
             "lat": float(t.latitude), "lon": float(t.longitude),
             "trail": list(trail) if tracked else [],
@@ -163,7 +174,7 @@ class TrackModel(QAbstractListModel):
         counts = dict.fromkeys(CLASSES, 0)
         for r in self._rows:
             counts[r["cls"]] = counts.get(r["cls"], 0) + 1
-        return [{"name": n, "count": c} for n, c in counts.items()]
+        return [{"name": n, "label": class_label(n), "count": c} for n, c in counts.items()]
 
     @pyqtProperty(int, notify=selectionChanged)
     def selectedKey(self) -> int:

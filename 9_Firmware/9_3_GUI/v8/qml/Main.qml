@@ -11,21 +11,21 @@ ApplicationWindow {
     minimumWidth: 1280; minimumHeight: 760
     visible: true
     color: theme.bg
-    title: "AERIS-10 Radar Console" + (radar.running ? " — " + radar.mode : "")
+    title: qsTr("AERIS-10 Radar Console") + (radar.running ? " — " + radar.modeLabel(radar.mode) : "")
 
     property int viewIndex: Math.max(0, Math.min(views.length - 1, prefs.lastView))
     onViewIndexChanged: prefs.lastView = viewIndex
     readonly property var views: [
-        { key: "overview", title: "Overview", short: "OVERVIEW", icon: "overview", file: "OverviewView.qml" },
-        { key: "ppi", title: "PPI Scope", short: "PPI", icon: "ppi", file: "PpiView.qml" },
-        { key: "rd", title: "Range-Doppler", short: "R-D MAP", icon: "signal", file: "SignalView.qml" },
-        { key: "wf", title: "Waterfall / A-scope", short: "WATERFALL", icon: "time", file: "WaterfallView.qml" },
-        { key: "map", title: "Map", short: "MAP", icon: "map", file: "MapView.qml" },
-        { key: "agc", title: "AGC Monitor", short: "AGC", icon: "agc", file: "AgcView.qml" },
-        { key: "control", title: "FPGA Control", short: "CONTROL", icon: "control", file: "ControlView.qml" },
-        { key: "antenna", title: "Antenna Pattern", short: "ANTENNA", icon: "antenna", file: "AntennaView.qml" },
-        { key: "diag", title: "Diagnostics & Log", short: "DIAG", icon: "diag", file: "DiagnosticsView.qml" },
-        { key: "settings", title: "Settings", short: "SETTINGS", icon: "settings", file: "SettingsView.qml" }
+        { key: "overview", title: qsTr("Overview"), short: qsTr("OVERVIEW"), icon: "overview", file: "OverviewView.qml" },
+        { key: "ppi", title: qsTr("PPI Scope"), short: qsTr("PPI"), icon: "ppi", file: "PpiView.qml" },
+        { key: "rd", title: qsTr("Range-Doppler"), short: qsTr("R-D MAP"), icon: "signal", file: "SignalView.qml" },
+        { key: "wf", title: qsTr("Waterfall / A-scope"), short: qsTr("WATERFALL"), icon: "time", file: "WaterfallView.qml" },
+        { key: "map", title: qsTr("Map"), short: qsTr("MAP"), icon: "map", file: "MapView.qml" },
+        { key: "agc", title: qsTr("AGC Monitor"), short: qsTr("AGC"), icon: "agc", file: "AgcView.qml" },
+        { key: "control", title: qsTr("FPGA Control"), short: qsTr("CONTROL"), icon: "control", file: "ControlView.qml" },
+        { key: "antenna", title: qsTr("Antenna Pattern"), short: qsTr("ANTENNA"), icon: "antenna", file: "AntennaView.qml" },
+        { key: "diag", title: qsTr("Diagnostics & Log"), short: qsTr("DIAG"), icon: "diag", file: "DiagnosticsView.qml" },
+        { key: "settings", title: qsTr("Settings"), short: qsTr("SETTINGS"), icon: "settings", file: "SettingsView.qml" }
     ]
     function go(i) { viewIndex = (i + views.length) % views.length; }
     function viewNamed(key) { for (var i = 0; i < views.length; ++i) if (views[i].key === key) return i; return 0; }
@@ -60,10 +60,10 @@ ApplicationWindow {
 
     // ---- header / footer -------------------------------------------------
     header: TopBar {
-        onBrowseReplayFile: win.pickFile("Select replay file",
-                                         ["Replay data (*.h5 *.npy)", "HDF5 recordings (*.h5)", "Raw IQ (*.npy)", "All files (*)"],
+        onBrowseReplayFile: win.pickFile(qsTr("Select replay file"),
+                                         [qsTr("Replay data (*.h5 *.npy)"), qsTr("HDF5 recordings (*.h5)"), qsTr("Raw IQ (*.npy)"), qsTr("All files (*)")],
                                          false, function(p) { prefs.replayPath = p; })
-        onBrowseReplayFolder: win.pickFolder("Select co-sim replay directory", function(p) { prefs.replayPath = p; })
+        onBrowseReplayFolder: win.pickFolder(qsTr("Select co-sim replay directory"), function(p) { prefs.replayPath = p; })
         onOpenDiagnostics: win.go(win.viewNamed("diag"))
     }
     footer: Column {

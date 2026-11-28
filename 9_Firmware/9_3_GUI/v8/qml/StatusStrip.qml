@@ -21,25 +21,25 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: 12; anchors.rightMargin: 12
         spacing: 18
-        Cell { k: "STATE"; v: radar.running ? radar.mode : "IDLE"; vc: radar.running ? theme.green : theme.steel }
+        Cell { k: qsTr("STATE"); v: radar.running ? radar.modeLabel(radar.mode) : qsTr("IDLE"); vc: radar.running ? theme.green : theme.steel }
         Text {
             Layout.maximumWidth: 380
             text: radar.sourceLabel
             elide: Text.ElideRight
             color: theme.textDim; font.family: theme.mono; font.pixelSize: 11
         }
-        Cell { k: "FPS"; v: radar.fps.toFixed(1) }
-        Cell { k: "FRAMES"; v: radar.frames }
-        Cell { k: "DET"; v: radar.detections; vc: radar.detections > 0 ? theme.green : theme.text }
-        Cell { k: "TGT"; v: tracks.count }
-        Cell { k: "ERR"; v: radar.errors; vc: radar.errors > 0 ? theme.red : theme.text }
-        Cell { k: "STATUS"; v: radar.hasStatus ? radar.statusPackets + " pkt" : "none"; vc: radar.hasStatus ? theme.text : theme.textDim }
+        Cell { k: qsTr("FPS"); v: radar.fps.toFixed(1) }
+        Cell { k: qsTr("FRAMES"); v: radar.frames }
+        Cell { k: qsTr("DET"); v: radar.detections; vc: radar.detections > 0 ? theme.green : theme.text }
+        Cell { k: qsTr("TGT"); v: tracks.count }
+        Cell { k: qsTr("ERR"); v: radar.errors; vc: radar.errors > 0 ? theme.red : theme.text }
+        Cell { k: qsTr("STATUS"); v: radar.hasStatus ? qsTr("%1 pkt").arg(radar.statusPackets) : qsTr("none"); vc: radar.hasStatus ? theme.text : theme.textDim }
         Item { Layout.fillWidth: true }
         Cell {
-            k: radar.site.source === "GPS" ? "GPS" : "SITE"
-            v: radar.site.lat.toFixed(5) + ", " + radar.site.lon.toFixed(5) + "  HDG " + radar.site.heading.toFixed(1) + "°"
+            k: radar.site.source === "GPS" ? qsTr("GPS") : qsTr("SITE")
+            v: radar.site.lat.toFixed(5) + ", " + radar.site.lon.toFixed(5) + "  " + qsTr("HDG %1°").arg(radar.site.heading.toFixed(1))
             vc: radar.site.source === "GPS" ? theme.green : theme.text
         }
-        Cell { visible: radar.recording; k: "REC"; v: radar.recordFrames + " fr"; vc: theme.red }
+        Cell { visible: radar.recording; k: qsTr("REC"); v: qsTr("%1 fr").arg(radar.recordFrames); vc: theme.red }
     }
 }

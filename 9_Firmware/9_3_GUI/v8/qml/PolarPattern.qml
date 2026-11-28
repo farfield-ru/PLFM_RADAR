@@ -64,7 +64,7 @@ Item {
         Text {
             x: root.cx + 4
             y: root.cy - root.r * (index + 1) / 4 - 16
-            text: (root.floorDb * (1 - (index + 1) / 4)).toFixed(0) + " dB"
+            text: qsTr("%1 dB").arg((root.floorDb * (1 - (index + 1) / 4)).toFixed(0))
             color: theme.textDim; font.family: theme.mono; font.pixelSize: 11
         }
     }

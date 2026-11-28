@@ -11,6 +11,7 @@ Item {
     property int cut: 14
     property bool hazard: false
     property int padding: 12
+    property bool clipContent: false
     default property alias content: inner.data
     property alias tools: toolRow.data
     property alias inner: inner
@@ -89,12 +90,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
+            id: titleText
             text: root.title
             color: theme.textBright
             font.family: theme.mono; font.pixelSize: 13; font.bold: true; font.letterSpacing: 2
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            width: Math.min(implicitWidth, root.width - root.cut - 60 - toolRow.width)
+            // leave room for the header tools (translated titles can be much longer)
+            width: Math.max(40, Math.min(implicitWidth, toolRow.x - titleRow.x - x - 12))
         }
     }
 
@@ -111,7 +114,7 @@ Item {
         anchors.left: parent.left; anchors.leftMargin: root.cut + 6
         horizontalAlignment: Text.AlignRight
         anchors.bottom: parent.bottom; anchors.bottomMargin: 3
-        text: "SRC ▸ " + root.source
+        text: qsTr("SRC ▸ %1").arg(root.source)
         elide: Text.ElideLeft
         color: theme.textDim
         font.family: theme.mono; font.pixelSize: 10; font.letterSpacing: 1
@@ -119,6 +122,7 @@ Item {
 
     Item {
         id: inner
+        clip: root.clipContent
         anchors.fill: parent
         anchors.leftMargin: root.padding; anchors.rightMargin: root.padding
         anchors.topMargin: 42

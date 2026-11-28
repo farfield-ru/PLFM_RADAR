@@ -7,7 +7,7 @@ Popup {
     id: dlg
     property string heading: ""
     property string body: ""
-    property string confirmText: "CONFIRM"
+    property string confirmText: qsTr("CONFIRM")
     property bool dangerous: false
     property var onAccept: null
     modal: true
@@ -21,7 +21,7 @@ Popup {
         dlg.heading = heading;
         dlg.body = body;
         dlg.onAccept = callback;
-        dlg.confirmText = confirmText || "CONFIRM";
+        dlg.confirmText = confirmText || qsTr("CONFIRM");
         dlg.dangerous = dangerous === undefined ? true : dangerous;
         open();
     }
@@ -49,7 +49,7 @@ Popup {
         RowLayout {
             Layout.alignment: Qt.AlignRight
             spacing: 10
-            AButton { text: "CANCEL"; onClicked: dlg.close() }
+            AButton { text: qsTr("CANCEL"); onClicked: dlg.close() }
             AButton {
                 text: dlg.confirmText
                 primary: true

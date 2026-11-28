@@ -13,6 +13,7 @@ from PyQt6.QtQml import QQmlApplicationEngine
 from PyQt6.QtQuick import QQuickWindow, QSGRendererInterface
 
 from .controller import RadarConsole
+from .i18n import LANGUAGES, Translations
 from .display import LiveImageProvider
 from .prefs import Prefs
 from .session import MODES
@@ -47,6 +48,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--api", choices=["auto", *_GRAPHICS_APIS], default="auto",
                    help="scene-graph backend (auto = D3D11 on Windows, OpenGL/Vulkan on Linux)")
     p.add_argument("--msaa", type=int, default=4, help="MSAA samples for vector edges (0 = off)")
+    p.add_argument("--lang", choices=["auto", *LANGUAGES], default=None,
+                   help="UI language (default: the saved choice, initially the system language)")
     p.add_argument("--reset-prefs", action="store_true", help="restore default preferences")
     p.add_argument("--settings", type=Path, default=None, metavar="INI",
                    help="use this INI file for preferences instead of the user profile")
@@ -108,10 +111,14 @@ def main(argv: list[str] | None = None) -> int:
         prefs.set("mode", args.mode)
     if args.replay is not None:
         prefs.set("replayPath", str(args.replay.resolve()))
+    if args.lang:
+        prefs.set("language", args.lang)
+    translations = Translations(app)
+    log.info("UI language: %s", translations.apply(str(prefs.get("language"))))
 
     provider = LiveImageProvider()
     tile_store = TileStore()
-    console = RadarConsole(prefs, provider, tile_store)
+    console = RadarConsole(prefs, provider, tile_store, translations)
 
     engine = QQmlApplicationEngine()
     engine.addImageProvider("live", provider)
@@ -124,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
                       ("tileStore", tile_store)):
         ctx.setContextProperty(name, obj)
     ctx.setContextProperty("startFullscreen", bool(args.fullscreen))
+    console.set_retranslate(engine.retranslate)
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))
     if not engine.rootObjects():
         log.error("Failed to load QML")
@@ -142,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.snapshots is not None:
         _schedule_snapshots(win, args.snapshots, app)
     code = app.exec()
+    console.set_retranslate(None)   # drop the bound method's reference to the engine
     del win
     del engine   # destroy the QML scene before the backend objects it binds to
     return code

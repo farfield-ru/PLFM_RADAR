@@ -6,7 +6,7 @@ Item {
     property string lut: "thermal"
     property string topLabel: ""
     property string bottomLabel: ""
-    property string unit: "dB"
+    property string unit: qsTr("dB")
     width: 70
 
     Image {

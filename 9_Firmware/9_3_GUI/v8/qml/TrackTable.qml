@@ -8,20 +8,20 @@ Item {
     property bool ascending: true
     property bool compact: false
     readonly property var columns: compact ? [
-        { key: "label", title: "ID", w: 0.14 },
-        { key: "range", title: "RANGE m", w: 0.20 },
-        { key: "velocity", title: "VEL m/s", w: 0.20 },
-        { key: "azimuth", title: "AZ °", w: 0.15 },
-        { key: "snr", title: "SNR dB", w: 0.15 },
-        { key: "cls", title: "CLASS", w: 0.16 }
+        { key: "label", title: qsTr("ID"), w: 0.14 },
+        { key: "range", title: qsTr("RANGE m"), w: 0.20 },
+        { key: "velocity", title: qsTr("VEL m/s"), w: 0.20 },
+        { key: "azimuth", title: qsTr("AZ °"), w: 0.15 },
+        { key: "snr", title: qsTr("SNR dB"), w: 0.15 },
+        { key: "cls", title: qsTr("CLASS"), w: 0.16 }
     ] : [
-        { key: "label", title: "ID", w: 0.10 },
-        { key: "range", title: "RANGE m", w: 0.15 },
-        { key: "velocity", title: "VEL m/s", w: 0.15 },
-        { key: "azimuth", title: "AZ °", w: 0.12 },
-        { key: "elevation", title: "EL °", w: 0.11 },
-        { key: "snr", title: "SNR dB", w: 0.13 },
-        { key: "cls", title: "CLASS", w: 0.24 }
+        { key: "label", title: qsTr("ID"), w: 0.10 },
+        { key: "range", title: qsTr("RANGE m"), w: 0.15 },
+        { key: "velocity", title: qsTr("VEL m/s"), w: 0.15 },
+        { key: "azimuth", title: qsTr("AZ °"), w: 0.12 },
+        { key: "elevation", title: qsTr("EL °"), w: 0.11 },
+        { key: "snr", title: qsTr("SNR dB"), w: 0.13 },
+        { key: "cls", title: qsTr("CLASS"), w: 0.24 }
     ]
     readonly property var sorted: {
         var rows = tracks.rows.slice();
@@ -36,7 +36,7 @@ Item {
 
     function fmt(row, key) {
         var v = row[key];
-        if (key === "cls") return v.toUpperCase();
+        if (key === "cls") return row.clsLabel.toUpperCase();
         if (key === "velocity") return (v >= 0 ? "+" : "") + v.toFixed(1);
         if (key === "label") return v;
         return typeof v === "number" ? v.toFixed(1) : v;
@@ -115,7 +115,7 @@ Item {
     Text {
         visible: tracks.count === 0
         anchors.centerIn: list
-        text: radar.running ? "NO TARGETS" : "IDLE"
+        text: radar.running ? qsTr("NO TARGETS") : qsTr("IDLE")
         color: theme.textDim; font.family: theme.mono; font.pixelSize: 13; font.letterSpacing: 2
     }
 }

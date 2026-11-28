@@ -3,8 +3,8 @@ import QtQuick
 
 Item {
     id: root
-    property var yTicks: []      // [{pos: 0..1 (0 = bottom), label: "…"}]
-    property var xTicks: []      // [{pos: 0..1 (0 = left),   label: "…"}]
+    property var yTicks: []      // [{pos: 0..1 (0 = bottom), label: qsTr("…")}]
+    property var xTicks: []      // [{pos: 0..1 (0 = left),   label: qsTr("…")}]
     property string xTitle: ""
     property string yTitle: ""
     property int leftPad: 62

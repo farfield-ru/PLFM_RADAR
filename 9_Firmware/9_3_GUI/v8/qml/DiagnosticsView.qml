@@ -21,11 +21,11 @@ Item {
             Panel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 232
-                title: "BOARD SELF-TEST (0x30)"; code: "09-A"
+                title: qsTr("BOARD SELF-TEST (0x30)"); code: "09-A"
                 hazard: !radar.hasStatus
                 tools: [
-                    AButton { compact: true; text: "RUN"; accent: theme.amber; enabled: radar.running && (radar.mode === "LIVE" || radar.mode === "MOCK"); onClicked: radar.sendAction("selfTest") },
-                    AButton { compact: true; text: "READ"; enabled: radar.running && (radar.mode === "LIVE" || radar.mode === "MOCK"); onClicked: radar.sendAction("selfTestRead") }
+                    AButton { compact: true; text: qsTr("RUN"); accent: theme.amber; enabled: radar.running && (radar.mode === "LIVE" || radar.mode === "MOCK"); onClicked: radar.sendAction("selfTest") },
+                    AButton { compact: true; text: qsTr("READ"); enabled: radar.running && (radar.mode === "LIVE" || radar.mode === "MOCK"); onClicked: radar.sendAction("selfTestRead") }
                 ]
                 ColumnLayout {
                     anchors.fill: parent
@@ -47,8 +47,8 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: radar.hasStatus ? "flags 0b" + radar.selfTestDetail.flags + " · detail " + radar.selfTestDetail.detail + (radar.selfTestDetail.busy ? " · BUSY" : "")
-                                              : "Self-test results arrive in FPGA status packets (LIVE hardware only)."
+                        text: radar.hasStatus ? qsTr("flags 0b%1 · detail %2").arg(radar.selfTestDetail.flags).arg(radar.selfTestDetail.detail) + (radar.selfTestDetail.busy ? " · " + qsTr("BUSY") : "")
+                                              : qsTr("Self-test results arrive in FPGA status packets (LIVE hardware only).")
                         color: theme.textDim; font.family: theme.mono; font.pixelSize: 11
                         wrapMode: Text.Wrap
                     }
@@ -71,37 +71,37 @@ Item {
             Panel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 190
-                title: "LINKS"; code: "09-B"
+                title: qsTr("LINKS"); code: "09-B"
                 ColumnLayout {
                     anchors.fill: parent
                     spacing: 8
                     RowLayout {
                         Layout.fillWidth: true
                         StatTile {
-                            Layout.fillWidth: true; big: false; label: "RADAR DATA"
-                            value: radar.running ? radar.mode + (radar.mode === "LIVE" || radar.mode === "MOCK" ? " · " + prefs.iface : "") : "DISCONNECTED"
+                            Layout.fillWidth: true; big: false; label: qsTr("RADAR DATA")
+                            value: radar.running ? radar.modeLabel(radar.mode) + (radar.mode === "LIVE" || radar.mode === "MOCK" ? " · " + prefs.iface : "") : qsTr("DISCONNECTED")
                             level: radar.running ? (radar.mode === "LIVE" ? "ok" : "warn") : "idle"
                         }
                         StatTile {
-                            Layout.fillWidth: true; big: false; label: "STATUS PACKETS"
-                            value: radar.hasStatus ? radar.statusPackets + " · " + radar.statusAge.toFixed(1) + " s ago" : "NONE"
+                            Layout.fillWidth: true; big: false; label: qsTr("STATUS PACKETS")
+                            value: radar.hasStatus ? qsTr("%1 · %2 s ago").arg(radar.statusPackets).arg(radar.statusAge.toFixed(1)) : qsTr("NONE")
                             level: radar.hasStatus ? (radar.statusAge < 5 ? "ok" : "warn") : "idle"
                         }
                     }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        Text { text: "STM32 GPS"; color: theme.text; font.family: theme.mono; font.pixelSize: 12; Layout.preferredWidth: 90 }
+                        Text { text: qsTr("STM32 GPS"); color: theme.text; font.family: theme.mono; font.pixelSize: 12; Layout.preferredWidth: 90 }
                         ACombo {
                             id: gpsCombo
                             Layout.fillWidth: true
                             enabled: !radar.gpsConnected
-                            model: root.gpsDevices.length ? root.gpsDevices : ["(no devices — refresh)"]
+                            model: root.gpsDevices.length ? root.gpsDevices : [qsTr("(no devices — refresh)")]
                         }
-                        AButton { compact: true; text: "REFRESH"; enabled: !radar.gpsConnected; onClicked: root.gpsDevices = radar.refreshGpsDevices() }
+                        AButton { compact: true; text: qsTr("REFRESH"); enabled: !radar.gpsConnected; onClicked: root.gpsDevices = radar.refreshGpsDevices() }
                         AButton {
                             compact: true
-                            text: radar.gpsConnected ? "DISCONNECT" : "CONNECT"
+                            text: radar.gpsConnected ? qsTr("DISCONNECT") : qsTr("CONNECT")
                             accent: radar.gpsConnected ? theme.red : theme.green
                             enabled: radar.gpsConnected || root.gpsDevices.length > 0
                             onClicked: radar.gpsConnected ? radar.disconnectGps() : radar.connectGps(gpsCombo.currentIndex)
@@ -109,8 +109,8 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: radar.gpsConnected ? radar.gpsDevice + " · " + radar.gpsCount + " fixes · pitch " + radar.site.pitch.toFixed(1) + "°"
-                                                 : "GPS sets the site position, heading and pitch correction while connected."
+                        text: radar.gpsConnected ? qsTr("%1 · %2 fixes · pitch %3°").arg(radar.gpsDevice).arg(radar.gpsCount).arg(radar.site.pitch.toFixed(1))
+                                                 : qsTr("GPS sets the site position, heading and pitch correction while connected.")
                         color: radar.gpsConnected ? theme.green : theme.textDim
                         font.family: theme.mono; font.pixelSize: 11
                         elide: Text.ElideRight
@@ -121,24 +121,24 @@ Item {
             Panel {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 150
-                title: "SESSION"; code: "09-C"
+                title: qsTr("SESSION"); code: "09-C"
                 accent: theme.amber
                 GridLayout {
                     anchors.fill: parent
                     columns: 3; rowSpacing: 8; columnSpacing: 8
-                    StatTile { Layout.fillWidth: true; big: false; label: "FRAMES"; value: radar.frames }
-                    StatTile { Layout.fillWidth: true; big: false; label: "FRAME RATE"; value: radar.fps.toFixed(1); unit: "fps" }
-                    StatTile { Layout.fillWidth: true; big: false; label: "ERRORS"; value: radar.errors; level: radar.errors > 0 ? "bad" : "ok" }
-                    StatTile { Layout.fillWidth: true; big: false; label: "COMMANDS"; value: radar.commandsSent }
-                    StatTile { Layout.fillWidth: true; big: false; label: "TARGETS"; value: tracks.count }
-                    StatTile { Layout.fillWidth: true; big: false; label: "UPTIME"; value: Math.floor(radar.uptime / 60) + ":" + ("0" + Math.floor(radar.uptime % 60)).slice(-2) }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("FRAMES"); value: radar.frames }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("FRAME RATE"); value: radar.fps.toFixed(1); unit: qsTr("fps") }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("ERRORS"); value: radar.errors; level: radar.errors > 0 ? "bad" : "ok" }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("COMMANDS"); value: radar.commandsSent }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("TARGETS"); value: tracks.count }
+                    StatTile { Layout.fillWidth: true; big: false; label: qsTr("UPTIME"); value: Math.floor(radar.uptime / 60) + ":" + ("0" + Math.floor(radar.uptime % 60)).slice(-2) }
                 }
             }
 
             Panel {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                title: "OPTIONAL DEPENDENCIES"; code: "09-D"
+                title: qsTr("OPTIONAL DEPENDENCIES"); code: "09-D"
                 Column {
                     anchors.fill: parent
                     spacing: 4
@@ -149,7 +149,7 @@ Item {
                             spacing: 10
                             Rectangle { width: 8; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: parent.modelData.ok ? theme.green : theme.steel }
                             Text { width: 120; text: parent.modelData.name; color: theme.textBright; font.family: theme.mono; font.pixelSize: 12 }
-                            Text { width: 90; text: parent.modelData.ok ? "AVAILABLE" : "MISSING"; color: parent.modelData.ok ? theme.green : theme.amber; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
+                            Text { width: 90; text: parent.modelData.ok ? qsTr("AVAILABLE") : qsTr("MISSING"); color: parent.modelData.ok ? theme.green : theme.amber; font.family: theme.mono; font.pixelSize: 11; font.bold: true }
                             Text { text: parent.modelData.use; color: theme.textDim; font.family: theme.mono; font.pixelSize: 11 }
                         }
                     }
@@ -160,22 +160,22 @@ Item {
         Panel {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            title: "SYSTEM LOG"; code: "09-E"
+            title: qsTr("SYSTEM LOG"); code: "09-E"
             accent: theme.green
             tools: [
                 ASegment {
                     current: logModel.minLevel
                     accent: theme.green
-                    options: [{ value: 10, label: "DEBUG" }, { value: 20, label: "INFO" }, { value: 30, label: "WARN" }, { value: 40, label: "ERROR" }]
+                    options: [{ value: 10, label: qsTr("DEBUG") }, { value: 20, label: qsTr("INFO") }, { value: 30, label: qsTr("WARN") }, { value: 40, label: qsTr("ERROR") }]
                     onActivated: function(v) { logModel.minLevel = v; }
                 },
-                AField { implicitWidth: 170; implicitHeight: 26; placeholderText: "filter…"; onTextChanged: logModel.textFilter = text },
-                AButton { compact: true; checkable: true; checked: true; text: "FOLLOW"; id: followBtn; accent: theme.green },
+                AField { implicitWidth: 110; implicitHeight: 26; placeholderText: qsTr("filter…"); onTextChanged: logModel.textFilter = text },
+                AButton { compact: true; checkable: true; checked: true; text: qsTr("FOLLOW"); id: followBtn; accent: theme.green },
                 AButton {
-                    compact: true; text: "SAVE…"
-                    onClicked: root.shell.pickFile("Save log", ["Text files (*.txt *.log)", "All files (*)"], true, function(p) { radar.saveLog(p); })
+                    compact: true; text: qsTr("SAVE…")
+                    onClicked: root.shell.pickFile(qsTr("Save log"), [qsTr("Text files (*.txt *.log)"), qsTr("All files (*)")], true, function(p) { radar.saveLog(p); })
                 },
-                AButton { compact: true; text: "CLEAR"; onClicked: logModel.clear() }
+                AButton { compact: true; text: qsTr("CLEAR"); onClicked: logModel.clear() }
             ]
             Rectangle {
                 anchors.fill: parent
@@ -206,7 +206,7 @@ Item {
                 Text {
                     visible: logView.count === 0
                     anchors.centerIn: parent
-                    text: "NO MATCHING RECORDS"
+                    text: qsTr("NO MATCHING RECORDS")
                     color: theme.textDim; font.family: theme.mono; font.pixelSize: 13
                 }
             }
