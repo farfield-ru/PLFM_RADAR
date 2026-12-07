@@ -100,7 +100,7 @@ class FrameDisplay(QObject):
         self._prefs = prefs
         self._beam_azimuth = beam_azimuth
         self._ppi_returns = ppi_returns
-        self._t0 = time.monotonic()
+        self._t0 = time.perf_counter()
 
         self._frozen = False
         self._has_frame = False
@@ -241,7 +241,7 @@ class FrameDisplay(QObject):
     def _tick_ppi(self) -> None:
         if not self._ppi_active:
             return
-        t = time.monotonic() - self._t0
+        t = time.perf_counter() - self._t0
         persistence = float(self._prefs.get("ppiPersistence"))
         returns = self._ppi_returns()
         # Frames carry no azimuth: their video is painted along the beam.  SIM targets
@@ -253,7 +253,7 @@ class FrameDisplay(QObject):
         self.ppiChanged.emit()
 
     def scope_time(self) -> float:
-        return time.monotonic() - self._t0
+        return time.perf_counter() - self._t0
 
     @pyqtSlot()
     def clearPpi(self) -> None:

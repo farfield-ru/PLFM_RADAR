@@ -33,8 +33,8 @@ USER_AGENT = "AERIS-10-RadarConsole/8.0 (+https://github.com/NawfalMotii79/PLFM_
 SERVERS: dict[str, tuple[str, int, str]] = {
     "osm": ("https://tile.openstreetmap.org/{z}/{x}/{y}.png", 19,
             "© OpenStreetMap contributors"),
-    "esri": ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/"
-             "tile/{z}/{y}/{x}", 18, "Imagery © Esri, Maxar, Earthstar Geographics"),
+    "esri": (("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/"
+              "tile/{z}/{y}/{x}"), 18, "Imagery © Esri, Maxar, Earthstar Geographics"),
 }
 
 TILE_SIZE = 256
@@ -82,7 +82,7 @@ class TileFetcher:
             return path.read_bytes()
         key = f"{server}/{z}/{x}/{y}"
         with self._lock:
-            if time.monotonic() - self._failed.get(key, -1e9) < FAIL_RETRY_S:
+            if time.perf_counter() - self._failed.get(key, -1e9) < FAIL_RETRY_S:
                 return path.read_bytes() if path.is_file() else None
         url = SERVERS[server][0].format(z=z, x=x, y=y)
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -91,7 +91,7 @@ class TileFetcher:
                 data = resp.read()
         except (urllib.error.URLError, OSError, ValueError) as exc:
             with self._lock:
-                self._failed[key] = time.monotonic()
+                self._failed[key] = time.perf_counter()
                 if self.online:
                     log.warning("Map tiles unavailable (%s); using cache / offline grid", exc)
                 self.online = False
@@ -149,7 +149,7 @@ class TileStore(QObject):
         k = self.key(*tile)
         if k in self._mem or k in self._pending:
             return
-        if time.monotonic() - self._missing.get(k, -1e9) < FAIL_RETRY_S:
+        if time.perf_counter() - self._missing.get(k, -1e9) < FAIL_RETRY_S:
             return
         self._pending.add(k)
         self._pool.submit(self._work, k, tile)
@@ -161,7 +161,7 @@ class TileStore(QObject):
     def _on_arrived(self, k: str, data: bytes) -> None:
         self._pending.discard(k)
         if not data:
-            self._missing[k] = time.monotonic()
+            self._missing[k] = time.perf_counter()
         else:
             self._mem[k] = data
             while len(self._mem) > MEMORY_TILES:

@@ -17,13 +17,16 @@ from __future__ import annotations
 import logging
 import math
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import QObject, QTimer, pyqtProperty, pyqtSignal, pyqtSlot
 from PyQt6.QtNetwork import QAbstractSocket, QHostAddress, QUdpSocket
 
-from .prefs import Prefs
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .prefs import Prefs
 
 log = logging.getLogger("v8.mount")
 
@@ -47,8 +50,12 @@ def wrap180(deg: float) -> float:
 
 
 def console_ms(t: float | None = None) -> int:
-    """Console clock for SET timestamps: monotonic milliseconds, wrapping at 2**32."""
-    return int((time.monotonic() if t is None else t) * 1000.0) & 0xFFFFFFFF
+    """Console clock for SET timestamps: monotonic milliseconds, wrapping at 2**32.
+
+    ``perf_counter`` rather than ``monotonic``: on Windows before Python 3.13 the latter
+    ticks every 15.6 ms, which would jitter the timestamps and the PPI sweep.
+    """
+    return int((time.perf_counter() if t is None else t) * 1000.0) & 0xFFFFFFFF
 
 
 def format_set(seq: int, sp: Setpoint, motor: bool, time_ms: int) -> bytes:
@@ -135,7 +142,7 @@ class MountLink(QObject):
             self._sock.writeDatagram(payload, QHostAddress(host), self._cmd_port)
 
     def _tick(self) -> None:
-        now = time.monotonic()
+        now = time.perf_counter()
         if self._discovered and now - self._discovered[1] > BEACON_TIMEOUT_S \
                 and now - self._tlm_time > BEACON_TIMEOUT_S:
             self._discovered = None
@@ -169,7 +176,7 @@ class MountLink(QObject):
                 continue
             sender = dg.senderAddress()
             host = sender.toString().removeprefix("::ffff:")
-            now = time.monotonic()
+            now = time.perf_counter()
             if msg["kind"] == "HELLO":
                 first = self._discovered is None or self._discovered[0] != host
                 self._discovered = (host, now)
@@ -233,7 +240,7 @@ class MountLink(QObject):
             return "searching"
         if not self._tlm_time:
             return "connecting"
-        return "linked" if time.monotonic() - self._tlm_time <= LINK_TIMEOUT_S else "lost"
+        return "linked" if time.perf_counter() - self._tlm_time <= LINK_TIMEOUT_S else "lost"
 
     @pyqtProperty(bool, notify=changed)
     def linked(self) -> bool:
@@ -254,7 +261,7 @@ class MountLink(QObject):
         if not self._tlm or not self.linked:
             return math.nan
         # the reported angle was sampled about half a round trip before it arrived
-        dt = time.monotonic() - self._tlm_time + self._rtt / 2.0
+        dt = time.perf_counter() - self._tlm_time + self._rtt / 2.0
         return (self._tlm["angle"] + self._tlm["speed"] * dt) % 360.0
 
     @pyqtProperty(float, notify=changed)

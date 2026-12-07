@@ -6,6 +6,7 @@ PyQt6 and are skipped without it, as in test_v7.py.  Qt tests run headless
 (``QT_QPA_PLATFORM=offscreen`` is set if no platform is configured).
 """
 
+import itertools
 import json
 import math
 import os
@@ -21,11 +22,11 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from radar_protocol import NUM_DOPPLER_BINS, NUM_RANGE_BINS, Opcode, RadarFrame  # noqa: E402
-from v8 import antenna  # noqa: E402
-from v8.colormaps import LUTS, THERMAL, apply_lut, make_lut, normalize_db  # noqa: E402
-from v8.ppi import PPIRenderer, PPIReturn, polar_to_unit_xy  # noqa: E402
-from v8.theme import velocity_color  # noqa: E402
+from radar_protocol import NUM_DOPPLER_BINS, NUM_RANGE_BINS, Opcode, RadarFrame
+from v8 import antenna
+from v8.colormaps import LUTS, THERMAL, apply_lut, make_lut, normalize_db
+from v8.ppi import PPIRenderer, PPIReturn, polar_to_unit_xy
+from v8.theme import velocity_color
 
 
 def _pyqt6_available() -> bool:
@@ -146,8 +147,8 @@ class TestPPI(unittest.TestCase):
         c = 63.5
         def alpha_at(az_deg, frac=0.6):
             a = math.radians(az_deg)
-            x = int(round(c + frac * 64 * math.sin(a)))
-            y = int(round(c - frac * 64 * math.cos(a)))
+            x = round(c + frac * 64 * math.sin(a))
+            y = round(c - frac * 64 * math.cos(a))
             return int(img[y, x, 3])
         self.assertGreater(alpha_at(45.0), 100)
         self.assertEqual(alpha_at(225.0), 0)
@@ -406,7 +407,7 @@ class TestTrackModel(unittest.TestCase):
     def test_trails_only_for_tracked(self):
         for r in (100.0, 110.0, 120.0):
             self.m.update([_target(0, 5, rng=r), _target(3)])
-        trail_role = [k for k, v in self.m.roleNames().items() if bytes(v) == b"trail"][0]
+        trail_role = next(k for k, v in self.m.roleNames().items() if bytes(v) == b"trail")
         trails = {len(self.m.data(self.m.index(i, 0), trail_role)) for i in range(self.m.count)}
         self.assertEqual(trails, {0, 3})
 
@@ -918,7 +919,7 @@ class TestMountLink(unittest.TestCase):
         f = sets[-1].split()
         self.assertEqual((f[3], float(f[4]), float(f[5]), f[6]), ("T", 30.0, 90.0, "1"))
         stamps = [int(m.split()[7]) for m in sets]
-        self.assertTrue(all(b > a for a, b in zip(stamps, stamps[1:])))   # console time, rising
+        self.assertTrue(all(b > a for a, b in itertools.pairwise(stamps)))   # console time, rising
         self.assertAlmostEqual(self.link.angle, 12.5)
         self.assertAlmostEqual(self.link.error, 17.5)    # mount target 30 - actual 12.5
         self.assertGreater(self.link.rttMs, 0.0)

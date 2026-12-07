@@ -163,7 +163,7 @@ class RadarConsole(QObject):
     # data path
     # ==================================================================
     def _on_frame(self, frame: RadarFrame) -> None:
-        now = time.monotonic()
+        now = time.perf_counter()
         self._frame_times.append(now)
         if len(self._frame_times) > 40:
             del self._frame_times[0]
@@ -176,7 +176,7 @@ class RadarConsole(QObject):
 
     def _on_status(self, st: StatusResponse) -> None:
         self._last_status = st
-        self._last_status_t = time.monotonic()
+        self._last_status_t = time.perf_counter()
         if st.self_test_busy or st.self_test_flags:
             self._self_test_valid = True
         self.registers.readback_from_status(st)
@@ -526,7 +526,7 @@ class RadarConsole(QObject):
     @pyqtProperty(float, notify=statsChanged)
     def fps(self) -> float:
         ts = self._frame_times
-        if len(ts) < 2 or time.monotonic() - ts[-1] > 2.0:
+        if len(ts) < 2 or time.perf_counter() - ts[-1] > 2.0:
             return 0.0
         return round((len(ts) - 1) / max(ts[-1] - ts[0], 1e-6), 1)
 
@@ -552,11 +552,11 @@ class RadarConsole(QObject):
 
     @pyqtProperty(float, notify=statsChanged)
     def uptime(self) -> float:
-        return time.monotonic() - self.session.started_at if self.session.running else 0.0
+        return time.perf_counter() - self.session.started_at if self.session.running else 0.0
 
     @pyqtProperty(float, notify=statsChanged)
     def statusAge(self) -> float:
-        return time.monotonic() - self._last_status_t if self._last_status is not None else -1.0
+        return time.perf_counter() - self._last_status_t if self._last_status is not None else -1.0
 
     # ---- replay ------------------------------------------------------
     @pyqtProperty(int, notify=replayChanged)

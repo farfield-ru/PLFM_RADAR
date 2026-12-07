@@ -46,7 +46,7 @@ class BeamTool(QObject):
         self._scan_timer = QTimer(self)
         self._scan_timer.setInterval(120)
         self._scan_timer.timeout.connect(self._tick_scan)
-        self._t0 = time.monotonic()
+        self._t0 = time.perf_counter()
         self._compute()
 
     @staticmethod
@@ -81,7 +81,7 @@ class BeamTool(QObject):
         self.changed.emit()
 
     def _tick_scan(self) -> None:
-        t = time.monotonic() - self._t0
+        t = time.perf_counter() - self._t0
         self._steer = round(30.0 * math.sin(2 * math.pi * t / 14.0), 2)
         self.paramsChanged.emit()
         self._compute()

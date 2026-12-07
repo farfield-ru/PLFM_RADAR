@@ -215,7 +215,7 @@ class RadarSession(QObject):
 
     @property
     def record_elapsed(self) -> float:
-        return time.monotonic() - self._record_started if self.recording else 0.0
+        return time.perf_counter() - self._record_started if self.recording else 0.0
 
     @property
     def gps_connected(self) -> bool:
@@ -264,7 +264,7 @@ class RadarSession(QObject):
             raise SessionError(msg) from exc
         self._mode = mode
         self._state = RUNNING
-        self.started_at = time.monotonic()
+        self.started_at = time.perf_counter()
         log.info("Session started: %s (%s)", mode, self._source_label)
         self.stateChanged.emit()
 
@@ -583,7 +583,7 @@ class RadarSession(QObject):
             msg = QCoreApplication.translate("Session", "Cannot open {0} for writing").format(path)
             raise SessionError(msg)
         self._record_path = str(path)
-        self._record_started = time.monotonic()
+        self._record_started = time.perf_counter()
         self._record_count = 0
         self.recordingChanged.emit()
         return self._record_path

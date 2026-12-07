@@ -98,7 +98,7 @@ class TrackModel(QAbstractListModel):
         }
 
     def update(self, targets: list) -> None:
-        now = time.monotonic()
+        now = time.perf_counter()
         incoming: dict[int, Any] = {}
         for t in targets:
             incoming.setdefault(self._key(t), t)
@@ -138,7 +138,7 @@ class TrackModel(QAbstractListModel):
         self._finish_update()
 
     def _prune_stale(self) -> None:
-        now = time.monotonic()
+        now = time.perf_counter()
         stale = [i for i, r in enumerate(self._rows)
                  if now - self._last_seen.get(r["key"], now) > self.coast_s]
         if not stale:

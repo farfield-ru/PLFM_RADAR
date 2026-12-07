@@ -63,14 +63,14 @@ class AgcMonitor(QObject):
                          decay=r.value(Opcode.AGC_DECAY), holdoff=r.value(Opcode.AGC_HOLDOFF))
 
     def on_status(self, st: StatusResponse) -> None:
-        self._last_status = time.monotonic()
+        self._last_status = time.perf_counter()
         self._source = "FPGA"
         self._enabled = bool(st.agc_enable)
         self._push(encoding_to_signed(st.agc_current_gain), st.agc_peak_magnitude,
                    st.agc_saturation_count, None)
 
     def on_frame(self, frame: RadarFrame) -> None:
-        if time.monotonic() - self._last_status < STATUS_HOLD_S:
+        if time.perf_counter() - self._last_status < STATUS_HOLD_S:
             return
         cfg = self._config()
         res = process_agc_frame(np.asarray(frame.range_doppler_i, dtype=np.int16),

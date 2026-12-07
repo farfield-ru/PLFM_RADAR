@@ -64,6 +64,13 @@ Tested with esp32 core 4.0.0 and FastAccelStepper 2.0.2. The serial console
 Settings → **Antenna mount**: switch on *Follow the beam*. The mount is found
 automatically (or type its IP address).
 
+On Windows, the first launch brings up a Windows Defender Firewall prompt for
+Python. Allow it on private networks, and make sure the WiFi network is set to
+*Private* (Settings → Network & internet → Wi-Fi → the network → Network profile
+type). Otherwise the firewall drops the mount's discovery beacons and the panel
+stays on "searching". Typing the mount's IP address still works in that case,
+because the firewall lets replies to the console's own packets through.
+
 | Console | Mount |
 |---|---|
 | START | follows the beam: one turn per rotation period in ROTATE, points at the site heading in FIXED (AUTO = ROTATE in SIM, FIXED otherwise) |
