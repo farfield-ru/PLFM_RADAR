@@ -250,11 +250,11 @@ class RadarConsole(QObject):
     def beam_azimuth(self, t: float) -> float:
         return (self._site.heading + self.beam_rate() * t) % 360.0
 
-    def _mount_setpoint(self, lead_s: float) -> Setpoint:
+    def _mount_setpoint(self) -> Setpoint:
         """What the antenna mount should do now: follow the beam while running, else hold."""
         if not self.session.running:
             return Setpoint(track=False)
-        t = self.display.scope_time() + lead_s
+        t = self.display.scope_time()
         return Setpoint(track=True, angle=(self.beam_azimuth(t) - self._site.heading) % 360.0,
                         speed=self.beam_rate())
 

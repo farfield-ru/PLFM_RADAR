@@ -796,14 +796,15 @@ class TestController(unittest.TestCase):
 # =============================================================================
 class TestMountProtocol(unittest.TestCase):
     def test_set_message(self):
-        from v8.mount import Setpoint, format_set
-        self.assertEqual(format_set(7, Setpoint(True, 370.5, 90.0), True),
-                         b"AER1 SET 7 T 10.500 90.000 1")
-        self.assertEqual(format_set(8, Setpoint(True, -90.0, -45.0), False),
-                         b"AER1 SET 8 T 270.000 -45.000 0")
+        from v8.mount import Setpoint, console_ms, format_set
+        self.assertEqual(format_set(7, Setpoint(True, 370.5, 90.0), True, 1234),
+                         b"AER1 SET 7 T 10.500 90.000 1 1234")
+        self.assertEqual(format_set(8, Setpoint(True, -90.0, -45.0), False, 2**32 + 5),
+                         b"AER1 SET 8 T 270.000 -45.000 0 5")          # timestamp wraps
         # hold carries no motion, whatever the setpoint says
-        self.assertEqual(format_set(9, Setpoint(False, 123.0, 50.0), True),
-                         b"AER1 SET 9 H 0.000 0.000 1")
+        self.assertEqual(format_set(9, Setpoint(False, 123.0, 50.0), True, 0),
+                         b"AER1 SET 9 H 0.000 0.000 1 0")
+        self.assertEqual(console_ms(4294967.297), 1)
 
     def test_parse_hello_and_telemetry(self):
         from v8.mount import parse
@@ -851,10 +852,11 @@ class _FakeMount:
             msg = data.decode()
             self.received.append(msg)
             if self.reply:
-                seq = msg.split()[2]
-                state = "TRACK" if " T " in msg else "HOLD"
-                self.sock.sendto(f"AER1 TLM {seq} {self.angle} 0.0 0.0 {state} 1 -42 56".encode(),
-                                 addr)
+                f = msg.split()
+                state = "TRACK" if f[1] == "SET" and f[3] == "T" else "HOLD"
+                target = f[4] if state == "TRACK" else "0.0"     # echo the commanded angle
+                self.sock.sendto(f"AER1 TLM {f[2]} {self.angle} 0.0 {target} {state} 1 -42 56"
+                                 .encode(), addr)
 
     def close(self):
         self.sock.close()
@@ -880,7 +882,7 @@ class TestMountLink(unittest.TestCase):
         listen = _free_udp_port()
         self.fake = _FakeMount(listen)
         self.sp = Setpoint(True, 30.0, 90.0)
-        self.link = MountLink(self.prefs, lambda lead: self.sp, cmd_port=self.fake.port,
+        self.link = MountLink(self.prefs, lambda: self.sp, cmd_port=self.fake.port,
                               listen_port=listen)
 
     def tearDown(self):
@@ -915,8 +917,10 @@ class TestMountLink(unittest.TestCase):
         self.assertGreaterEqual(len(sets), 6)            # ~20 Hz
         f = sets[-1].split()
         self.assertEqual((f[3], float(f[4]), float(f[5]), f[6]), ("T", 30.0, 90.0, "1"))
+        stamps = [int(m.split()[7]) for m in sets]
+        self.assertTrue(all(b > a for a, b in zip(stamps, stamps[1:])))   # console time, rising
         self.assertAlmostEqual(self.link.angle, 12.5)
-        self.assertAlmostEqual(self.link.error, 17.5)    # commanded 30 - actual 12.5
+        self.assertAlmostEqual(self.link.error, 17.5)    # mount target 30 - actual 12.5
         self.assertGreater(self.link.rttMs, 0.0)
         self.assertEqual((self.link.mountState, self.link.rssi), ("TRACK", -42))
 
@@ -927,7 +931,7 @@ class TestMountLink(unittest.TestCase):
         self.sp = Setpoint(False)
         self.prefs.set("mountEnabled", True)
         self.assertTrue(self._run(lambda: self.link.linked))
-        self.assertTrue(self.fake.received[-1].endswith(" H 0.000 0.000 0"))
+        self.assertIn(" H 0.000 0.000 0 ", self.fake.received[-1])
         self.prefs.set("mountEnabled", False)
         _pump(lambda: self.fake.poll() or False, 0.3)
         n = len(self.fake.received)
@@ -970,24 +974,24 @@ class TestMountSetpoint(unittest.TestCase):
 
     def test_hold_while_stopped(self):
         with self._running(False):
-            self.assertFalse(self.c._mount_setpoint(0.0).track)
+            self.assertFalse(self.c._mount_setpoint().track)
 
     def test_rotate_follows_the_beam(self):
         self.c.prefs.set("ppiScan", "rotate")
         self.c.prefs.set("ppiPeriod", 4.0)
         with self._running(True), mock.patch.object(self.c.display, "scope_time",
                                                     return_value=10.5):
-            sp = self.c._mount_setpoint(0.02)
-            beam = self.c.beam_azimuth(10.52)
+            sp = self.c._mount_setpoint()
+            beam = self.c.beam_azimuth(10.5)
         self.assertTrue(sp.track)
         self.assertAlmostEqual(sp.speed, 90.0)
         self.assertAlmostEqual(sp.angle, (beam - 30.0) % 360.0)
-        self.assertAlmostEqual(sp.angle, (90.0 * 10.52) % 360.0)
+        self.assertAlmostEqual(sp.angle, (90.0 * 10.5) % 360.0)
 
     def test_fixed_points_at_the_site_heading(self):
         self.c.prefs.set("ppiScan", "fixed")
         with self._running(True):
-            sp = self.c._mount_setpoint(0.0)
+            sp = self.c._mount_setpoint()
         self.assertEqual((sp.track, sp.angle, sp.speed), (True, 0.0, 0.0))
 
 

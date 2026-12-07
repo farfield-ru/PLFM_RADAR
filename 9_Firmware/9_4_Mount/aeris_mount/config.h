@@ -23,17 +23,22 @@
 #define DIR_SETUP_US        50
 
 // ---- mechanics ------------------------------------------------------------
-// STEP pulses per antenna revolution: 200 full steps x 8 microsteps, direct drive.
-#define STEPS_PER_REV       1600
+// STEP pulses per antenna revolution: 200 full steps x 16 microsteps, direct drive
+// (match the driver's microstep setting; multiply by the gear ratio if geared).
+#define STEPS_PER_REV       3200
 
 // ---- motion limits (antenna degrees) --------------------------------------
-#define MAX_SPEED_DPS       720.0f    // absolute speed limit
-#define ACCEL_DPS2          1440.0f   // acceleration limit
-#define CATCHUP_DPS         120.0f    // max correction on top of the commanded speed
-#define SLEW_DPS            180.0f    // max speed for point-to-point moves (hold, jog)
-#define KP_PER_S            8.0f      // position-loop gain (1/s)
+// Keep these within what motor + antenna can follow: a closed-loop driver that
+// falls behind the pulses races to catch up once they stop.
+#define MAX_SPEED_DPS       400.0f    // absolute speed limit
+#define ACCEL_DPS2          360.0f    // acceleration limit
+#define CATCHUP_DPS         60.0f     // max correction on top of the commanded speed
+#define SLEW_DPS            90.0f     // max speed for point-to-point moves (hold, jog)
+#define KP_PER_S            3.0f      // position-loop gain (1/s); keep KP*CATCHUP < ACCEL/2
+// While rotating, the mount never reverses or stops: when ahead of the beam it
+// slows to this fraction of the beam speed (or goes round, if that is quicker).
+#define MIN_TRACK_FRACTION  0.25f
 #define CONTROL_PERIOD_MS   10
-// Phase updates at unchanged speed: apply this fraction per SET (filters WiFi
-// delay jitter); larger jumps than PHASE_SNAP_DEG are applied at once.
-#define PHASE_GAIN          0.25f
-#define PHASE_SNAP_DEG      5.0f
+// The console/ESP32 clock-offset estimate creeps up 1 ms every this many SETs
+// (0.4 ms/s at 20 Hz) to follow clock drift; the fastest packets pull it back.
+#define CLOCK_CREEP_SETS    50

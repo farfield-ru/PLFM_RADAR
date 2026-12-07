@@ -7,15 +7,19 @@
 //   mount -> broadcast:CONSOLE_PORT every BEACON_PERIOD_MS
 //     AER1 HELLO <name> <fw> <steps_per_rev>
 //   console -> mount:CMD_PORT
-//     AER1 SET <seq> <T|H> <angle> <speed> <motor>
-//          T: track <angle> (valid at reception) moving at <speed> deg/s
+//     AER1 SET <seq> <T|H> <angle> <speed> <motor> <time_ms>
+//          T: track <angle>, valid at console time <time_ms>, moving at <speed> deg/s
 //          H: decelerate and hold;  <motor> 1 = driver enabled, 0 = released
+//          <time_ms> (console clock, wraps at 2^32) lets the mount extrapolate
+//          late packets correctly; without it the angle is taken as valid on arrival
 //     AER1 JOG <seq> <delta>   relative move while holding
 //     AER1 ZERO <seq>          current position becomes angle 0
 //     AER1 PING <seq>
 //   mount -> sender, in reply to every command
 //     AER1 TLM <seq> <pos> <speed> <target> <state> <motor> <rssi> <steps>
-//          state: IDLE | TRACK | HOLD | LOST
+//          state: IDLE | TRACK | HOLD | LOST, or BUSY to a console that is not in
+//          control (the mount follows one console at a time; another one takes
+//          over after the active one has been silent for LINK_TIMEOUT_MS)
 //
 // Safety: if SETs stop arriving while tracking, the mount decelerates to a stop
 // after LINK_TIMEOUT_MS and holds (state LOST) until the console resumes.
@@ -62,12 +66,27 @@ float trackSps = 0.0f;
 uint32_t trackT0 = 0;
 uint32_t lastSetMs = 0;
 
+// Console clock -> local clock: local = console + clockOffset, estimated as the
+// smallest delay seen (the fastest packets), allowed to creep up for clock drift.
+// Integer ms: the offset is ~1e9 ms, far beyond float precision.
+bool clockValid = false;
+int32_t clockOffset = 0;    // ms
+uint16_t creepCount = 0;
+uint32_t lastTxMs = 0;      // console time of the newest SET applied
+
+// The console in control (SET/JOG/ZERO from others are refused while it is active)
+IPAddress ownerIp;
+uint16_t ownerPort = 0;
+uint32_t ownerSeenMs = 0;
+bool haveOwner = false;
+
 // HOLD/LOST: absolute step target once stopped (jogs add to it)
 bool holdValid = false;
 int32_t holdTarget = 0;
 int32_t issuedTarget = 0;   // last target handed to moveTo()
 
 int lastDir = 0;
+float lastSpeed = 0.0f;   // last speed handed to the stepper (steps/s)
 uint32_t lastControlMs = 0;
 uint32_t lastBeaconMs = 0;
 uint32_t lastLogMs = 0;
@@ -82,6 +101,21 @@ float posDegrees(int32_t steps) {
   int32_t m = steps % STEPS_PER_REV;
   if (m < 0) m += STEPS_PER_REV;
   return m / STEPS_PER_DEG;
+}
+
+// Age (ms) of a SET stamped txMs at console time; updates the clock-offset estimate.
+float packetAgeMs(uint32_t txMs, uint32_t now) {
+  const int32_t sample = (int32_t)(now - txMs);   // = offset + network delay
+  if (clockValid) {
+    if (++creepCount >= CLOCK_CREEP_SETS) {        // allow for clock drift: +1 ms
+      creepCount = 0;
+      ++clockOffset;
+    }
+    const int32_t age = sample - clockOffset;
+    if (age > 2000 || age < -500) clockValid = false;   // console restarted
+  }
+  if (!clockValid || sample < clockOffset) { clockOffset = sample; clockValid = true; }
+  return (float)(sample - clockOffset);
 }
 
 float trackTargetSteps(uint32_t now) {
@@ -117,9 +151,13 @@ void driveSpeed(float sps) {
   }
   const float vmax = MAX_SPEED_DPS * STEPS_PER_DEG;
   if (speed > vmax) speed = vmax;
-  stepper->setSpeedInMilliHz((uint32_t)(speed * 1000.0f));
   const int dir = sps > 0 ? 1 : -1;
-  if (!stepper->isRunning() || stepper->isStopping() || dir != lastDir) {
+  const bool restart = !stepper->isRunning() || stepper->isStopping() || dir != lastDir;
+  // re-plan only on a real change: constant re-planning disturbs the pulse train
+  if (!restart && fabsf(speed - lastSpeed) < fmaxf(0.005f * speed, 0.5f)) return;
+  stepper->setSpeedInMilliHz((uint32_t)(speed * 1000.0f));
+  lastSpeed = speed;
+  if (restart) {
     if (dir > 0) stepper->runForward(); else stepper->runBackward();
     lastDir = dir;
   } else {
@@ -144,14 +182,31 @@ void control(uint32_t now) {
     holdValid = false;
   }
   if (state == State::TRACK) {
-    const float err = wrapHalfRev(trackTargetSteps(now) - (float)pos);
+    float err = wrapHalfRev(trackTargetSteps(now) - (float)pos);
     if (trackSps == 0.0f && fabsf(err) < 0.5f) { driveSpeed(0.0f); return; }
+    const float vmax = MAX_SPEED_DPS * STEPS_PER_DEG;
+    const float catchup = fminf(CATCHUP_DPS * STEPS_PER_DEG, fmaxf(vmax - fabsf(trackSps), 0.0f));
+    if (trackSps != 0.0f && fabsf(err) > 0.5f) {
+      // rotating: reach the beam by speeding up or by letting it lap us (slowing down),
+      // whichever is quicker; never by reversing
+      const float slowdown = (1.0f - MIN_TRACK_FRACTION) * fabsf(trackSps);
+      const float ahead = trackSps > 0 ? -err : err;          // >0: mount ahead of beam
+      const float fwd = ahead > 0 ? STEPS_PER_REV - ahead : -ahead;   // distance to catch up
+      const float back = STEPS_PER_REV - fwd;                         // distance to be lapped
+      const bool lap = catchup <= 0.0f || back / slowdown < fwd / catchup;
+      const float e = lap ? -back : fwd;                      // in the direction of rotation
+      err = trackSps > 0 ? e : -e;
+    }
     // linear near the target, capped by a braking curve and the catch-up limit
-    const float brake = sqrtf(2.0f * 0.6f * ACCEL_DPS2 * STEPS_PER_DEG * fabsf(err));
-    float corr = fminf(fminf(KP_PER_S * fabsf(err), brake), CATCHUP_DPS * STEPS_PER_DEG);
+    const float brake = sqrtf(2.0f * 0.5f * ACCEL_DPS2 * STEPS_PER_DEG * fabsf(err));
+    const float corr = fminf(fminf(KP_PER_S * fabsf(err), brake),
+                             err * trackSps < 0.0f ? fabsf(trackSps) : fmaxf(catchup, 1.0f));
     float v = trackSps + (err < 0 ? -corr : corr);
-    // while rotating, never reverse: slow down or pause and let the beam catch up
-    if ((trackSps > 0 && v < 0) || (trackSps < 0 && v > 0)) v = 0.0f;
+    if (trackSps != 0.0f) {   // while rotating, never stop or reverse
+      const float vmin = MIN_TRACK_FRACTION * fabsf(trackSps);
+      if (trackSps > 0 && v < vmin) v = vmin;
+      if (trackSps < 0 && v > -vmin) v = -vmin;
+    }
     driveSpeed(v);
     return;
   }
@@ -172,7 +227,7 @@ void control(uint32_t now) {
   }
 }
 
-void reply(uint32_t seq) {
+void reply(uint32_t seq, bool busy = false) {
   const int32_t pos = stepper->getCurrentPosition();
   const float target = state == State::TRACK ? trackTargetSteps(millis())
                        : (holdValid ? (float)holdTarget : (float)pos);
@@ -181,7 +236,8 @@ void reply(uint32_t seq) {
   const float speed = stepper->getCurrentSpeedInMilliHz() / 1000.0f / STEPS_PER_DEG;
   char msg[160];
   const int n = snprintf(msg, sizeof msg, "AER1 TLM %lu %.3f %.2f %.3f %s %d %d %ld",
-                         (unsigned long)seq, posDegrees(pos), speed, tdeg, stateName(state),
+                         (unsigned long)seq, posDegrees(pos), speed, tdeg,
+                         busy ? "BUSY" : stateName(state),
                          motorOn ? 1 : 0, (int)WiFi.RSSI(), (long)pos);
   udp.beginPacket(udp.remoteIP(), udp.remotePort());
   udp.write((const uint8_t *)msg, n);
@@ -197,23 +253,48 @@ void handle(char *msg) {
   const uint32_t seq = strtoul(seqs, nullptr, 10);
   const uint32_t now = millis();
 
+  if (strcmp(cmd, "PING") != 0) {   // commands: one console in control at a time
+    const IPAddress ip = udp.remoteIP();
+    const uint16_t port = udp.remotePort();
+    const bool isOwner = haveOwner && ip == ownerIp && port == ownerPort;
+    if (!isOwner) {
+      if (haveOwner && now - ownerSeenMs <= LINK_TIMEOUT_MS) {
+        reply(seq, true);
+        return;
+      }
+      ownerIp = ip;
+      ownerPort = port;
+      haveOwner = true;
+      clockValid = false;           // new console, new clock
+      Serial.printf("[mount] controlled by %s:%u\n", ip.toString().c_str(), port);
+    }
+    ownerSeenMs = now;
+  }
+
   if (strcmp(cmd, "SET") == 0) {
     const char *mode = strtok_r(nullptr, " ", &save);
     const char *ang = strtok_r(nullptr, " ", &save);
     const char *spd = strtok_r(nullptr, " ", &save);
     const char *mot = strtok_r(nullptr, " ", &save);
+    const char *txs = strtok_r(nullptr, " ", &save);
     if (!mode || !ang || !spd || !mot) return;
+    float ageMs = 0.0f;
+    if (txs) {
+      const uint32_t tx = strtoul(txs, nullptr, 10);
+      const int32_t newer = (int32_t)(tx - lastTxMs);
+      if (clockValid && newer <= 0 && newer > -1000) {   // late duplicate / reordered
+        reply(seq);
+        return;
+      }
+      lastTxMs = tx;
+      ageMs = packetAgeMs(tx, now);
+    }
     lastSetMs = now;
     setMotor(atoi(mot) != 0);
     if (mode[0] == 'T' && motorOn) {
-      float steps = strtof(ang, nullptr) * STEPS_PER_DEG;
       const float sps = strtof(spd, nullptr) * STEPS_PER_DEG;
-      if (state == State::TRACK && fabsf(sps - trackSps) < 0.5f) {
-        // same speed: filter small phase corrections (WiFi delay jitter)
-        const float cur = trackTargetSteps(now);
-        const float diff = wrapHalfRev(steps - cur);
-        if (fabsf(diff) < PHASE_SNAP_DEG * STEPS_PER_DEG) steps = cur + PHASE_GAIN * diff;
-      }
+      // where the beam is now, however late the packet arrived
+      const float steps = strtof(ang, nullptr) * STEPS_PER_DEG + sps * ageMs / 1000.0f;
       trackSteps = fmodf(steps, (float)STEPS_PER_REV);   // keep float precision
       trackSps = sps;
       trackT0 = now;

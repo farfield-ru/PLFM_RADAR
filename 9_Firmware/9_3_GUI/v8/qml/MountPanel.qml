@@ -17,7 +17,7 @@ Panel {
     })
     readonly property var mountStateLabels: ({
         "IDLE": qsTr("IDLE"), "TRACK": qsTr("FOLLOWING BEAM"), "HOLD": qsTr("HOLDING"),
-        "LOST": qsTr("STOPPED (NO LINK)")
+        "LOST": qsTr("STOPPED (NO LINK)"), "BUSY": qsTr("CONTROLLED BY ANOTHER CONSOLE")
     })
     function deg(v) { return isNaN(v) ? "--" : qsTr("%1°").arg(v.toFixed(1)); }
 
@@ -67,7 +67,10 @@ Panel {
                 k: qsTr("LINK"); v: root.stateLabels[mount.state] || mount.state
                 vc: mount.linked ? theme.green : mount.state === "lost" ? theme.red : theme.amber
             }
-            Stat { k: qsTr("MOUNT"); v: mount.linked ? (root.mountStateLabels[mount.mountState] || mount.mountState) : "--" }
+            Stat {
+                k: qsTr("MOUNT"); v: mount.linked ? (root.mountStateLabels[mount.mountState] || mount.mountState) : "--"
+                vc: mount.mountState === "BUSY" ? theme.amber : theme.textBright
+            }
             Stat { k: qsTr("MOTOR"); v: mount.linked ? (mount.motorOn ? qsTr("ON") : qsTr("RELEASED")) : "--" }
             Stat { k: qsTr("ANGLE"); v: mount.linked ? root.deg(mount.angle) : "--" }
             Stat { k: qsTr("AZIMUTH"); v: mount.linked ? root.deg((radar.site.heading + mount.angle) % 360) : "--" }

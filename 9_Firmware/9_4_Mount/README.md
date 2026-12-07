@@ -23,9 +23,15 @@ ENABLE and a common GND).
 
 ## Configuration
 
-`aeris_mount/config.h`: pins, `STEPS_PER_REV` (1600 = 200 full steps × 8
-microsteps, direct drive; multiply by the gear ratio otherwise), `DIR_HIGH_IS_CW`
-(flip if the antenna turns the wrong way), speed/acceleration limits and loop gains.
+`aeris_mount/config.h`: pins, `STEPS_PER_REV` (3200 = 200 full steps × 16
+microsteps, direct drive; it must match the driver's microstep setting, multiplied
+by the gear ratio if geared), `DIR_HIGH_IS_CW` (flip if the antenna turns the wrong
+way), speed/acceleration limits and loop gains.
+
+Keep `MAX_SPEED_DPS` and `ACCEL_DPS2` within what the motor can actually do with
+the antenna on it (defaults: 400 °/s, 360 °/s²). A closed-loop (FOC) driver that
+cannot follow the pulses accumulates position error and races to make it up once
+the pulses stop, which looks like the antenna "taking off" after a stop.
 
 WiFi credentials: copy `aeris_mount/secrets.h.example` to `aeris_mount/secrets.h`
 (git-ignored) and set `WIFI_SSID` / `WIFI_PASS`. The console must be on the same
@@ -61,7 +67,7 @@ automatically (or type its IP address).
 | Console | Mount |
 |---|---|
 | START | follows the beam: one turn per rotation period in ROTATE, points at the site heading in FIXED (AUTO = ROTATE in SIM, FIXED otherwise) |
-| rotation period, AUTO/FIXED/ROTATE | changes the motion live; while rotating the mount never reverses, it pauses until the beam catches up |
+| rotation period, AUTO/FIXED/ROTATE | changes the motion live; while rotating the mount never stops or reverses: it catches up by speeding up, or slows to a quarter of the beam speed and lets the beam come round, whichever is quicker |
 | STOP | decelerates and holds position |
 | Motor power off | driver released (antenna turns freely) |
 | jog ±1°/±10°, ZERO (radar stopped) | align the antenna with the site heading, then set that position as the mount zero |
@@ -78,12 +84,18 @@ degrees from the mount zero; beam azimuth = site heading + angle.
 | From | Message | Meaning |
 |---|---|---|
 | mount → broadcast, every 1 s | `AER1 HELLO <name> <fw> <steps_per_rev>` | discovery |
-| console → mount, 20 Hz | `AER1 SET <seq> T <angle> <speed> <motor>` | track: be at `<angle>` now, moving at `<speed>` °/s |
-| | `AER1 SET <seq> H 0 0 <motor>` | decelerate and hold |
+| console → mount, 20 Hz | `AER1 SET <seq> T <angle> <speed> <motor> <time_ms>` | track: the beam was at `<angle>` at console time `<time_ms>`, moving at `<speed>` °/s |
+| | `AER1 SET <seq> H 0 0 <motor> <time_ms>` | decelerate and hold |
 | console → mount | `AER1 JOG <seq> <delta>` / `AER1 ZERO <seq>` / `AER1 PING <seq>` | relative move while holding / set zero at standstill / ping |
-| mount → sender, per command | `AER1 TLM <seq> <angle> <speed> <target> <state> <motor> <rssi> <steps>` | telemetry; `state` is IDLE, TRACK, HOLD or LOST |
+| mount → sender, per command | `AER1 TLM <seq> <angle> <speed> <target> <state> <motor> <rssi> <steps>` | telemetry; `state` is IDLE, TRACK, HOLD or LOST, or BUSY to a console that is not in control |
 
-The console advances the angle by half the measured round trip so it is valid on
-arrival; the mount extrapolates between packets with the commanded speed and filters
-small phase corrections (WiFi jitter). Without SETs for 1 s while tracking, it brakes
-to a stop (`LOST`).
+WiFi sometimes holds packets back and delivers them in bursts. The timestamp lets
+the mount work out how late each SET is and extrapolate it to the present: it
+estimates the console-to-mount clock offset from the fastest packets (creeping
+slowly to follow clock drift) and drops out-of-order packets. `<time_ms>` is the
+console's monotonic clock in ms, wrapping at 2³²; without it, a SET is taken as
+valid on arrival.
+
+The mount follows one console at a time: SET/JOG/ZERO from another console get a
+`BUSY` reply until the active console has been silent for 1 s. Without SETs for 1 s
+while tracking, the mount brakes to a stop (`LOST`).

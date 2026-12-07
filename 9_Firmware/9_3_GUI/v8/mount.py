@@ -3,9 +3,10 @@
 The mount (``9_Firmware/9_4_Mount``) is a stepper rotator on WiFi. It broadcasts
 ``AER1 HELLO`` beacons, so it is found without configuration, and answers every
 command with ``AER1 TLM`` telemetry. The console sends ``AER1 SET`` at
-:data:`SEND_HZ`: either track an angle moving at a speed (the angle is advanced by
-half the measured round trip, so it is valid when the mount receives it), or hold.
-If SETs stop, the mount brakes to a stop by itself.
+:data:`SEND_HZ`: either track an angle moving at a speed, or hold. Each SET carries
+the console time it was computed at, so the mount can tell how late a packet is
+(WiFi sometimes holds packets back and delivers them in bursts) and extrapolate it
+to the present. If SETs stop, the mount brakes to a stop by itself.
 
 Angles here are *mechanical*: 0 deg is the mount zero, which the operator aligns
 with the site heading (``ZERO``). Beam azimuth = site heading + mount angle.
@@ -32,7 +33,6 @@ CONSOLE_PORT = 47101    # console listens here (beacons + telemetry)
 SEND_HZ = 20
 LINK_TIMEOUT_S = 1.5    # no telemetry for this long -> "lost"
 BEACON_TIMEOUT_S = 5.0  # forget a discovered mount after this long without beacons
-MAX_LEAD_S = 0.1
 
 
 @dataclass(frozen=True)
@@ -46,11 +46,17 @@ def wrap180(deg: float) -> float:
     return (deg + 180.0) % 360.0 - 180.0
 
 
-def format_set(seq: int, sp: Setpoint, motor: bool) -> bytes:
+def console_ms(t: float | None = None) -> int:
+    """Console clock for SET timestamps: monotonic milliseconds, wrapping at 2**32."""
+    return int((time.monotonic() if t is None else t) * 1000.0) & 0xFFFFFFFF
+
+
+def format_set(seq: int, sp: Setpoint, motor: bool, time_ms: int) -> bytes:
     mode = "T" if sp.track else "H"
     angle = sp.angle % 360.0 if sp.track else 0.0
     speed = sp.speed if sp.track else 0.0
-    return f"{MAGIC} SET {seq} {mode} {angle:.3f} {speed:.3f} {int(motor)}".encode()
+    return (f"{MAGIC} SET {seq} {mode} {angle:.3f} {speed:.3f} {int(motor)} "
+            f"{time_ms & 0xFFFFFFFF}").encode()
 
 
 def parse(datagram: bytes) -> dict | None:
@@ -71,11 +77,11 @@ def parse(datagram: bytes) -> dict | None:
 
 
 class MountLink(QObject):
-    """UDP client for the mount; ``setpoint(lead_s)`` supplies what to command."""
+    """UDP client for the mount; ``setpoint()`` supplies what to command now."""
 
     changed = pyqtSignal()
 
-    def __init__(self, prefs: Prefs, setpoint: Callable[[float], Setpoint],
+    def __init__(self, prefs: Prefs, setpoint: Callable[[], Setpoint],
                  parent: QObject | None = None, cmd_port: int = CMD_PORT,
                  listen_port: int = CONSOLE_PORT) -> None:
         super().__init__(parent)
@@ -83,7 +89,7 @@ class MountLink(QObject):
         self._setpoint = setpoint
         self._cmd_port = cmd_port
         self._seq = 0
-        self._sent: dict[int, tuple[float, float, bool]] = {}   # seq -> (time, angle, track)
+        self._sent: dict[int, float] = {}                       # seq -> send time
         self._discovered: tuple[str, float] | None = None       # (host, last beacon time)
         self._hello: dict = {}
         self._tlm: dict = {}
@@ -109,7 +115,8 @@ class MountLink(QObject):
 
     def shutdown(self) -> None:
         if self.enabled and self.host:
-            self._send(format_set(self._next_seq(), Setpoint(False), self.motorEnabled))
+            self._send(format_set(self._next_seq(), Setpoint(False), self.motorEnabled,
+                                  console_ms()))
         self._timer.stop()
         self._sock.close()
 
@@ -136,20 +143,21 @@ class MountLink(QObject):
         enabled = self.enabled
         if not enabled:
             if self._was_enabled:      # stop now instead of waiting for the mount's watchdog
-                self._send(format_set(self._next_seq(), Setpoint(False), self.motorEnabled))
+                self._send(format_set(self._next_seq(), Setpoint(False), self.motorEnabled,
+                                      console_ms()))
                 self._was_enabled = False
                 self.changed.emit()
             return
         self._was_enabled = True
         if not self.host:
             return
-        sp = self._setpoint(min(self._rtt / 2.0, MAX_LEAD_S))
+        sp = self._setpoint()
         seq = self._next_seq()
-        self._sent[seq] = (now, sp.angle % 360.0, sp.track)
+        self._sent[seq] = now
         if len(self._sent) > 4 * SEND_HZ:
             for old in sorted(self._sent)[:SEND_HZ]:
                 del self._sent[old]
-        self._send(format_set(seq, sp, self.motorEnabled))
+        self._send(format_set(seq, sp, self.motorEnabled, console_ms(now)))
         if self._tlm_time and now - self._tlm_time > LINK_TIMEOUT_S:
             self.changed.emit()        # link went stale
 
@@ -173,9 +181,11 @@ class MountLink(QObject):
                 continue
             sent = self._sent.pop(msg["seq"], None)
             if sent is not None:
-                rtt = now - sent[0]
+                rtt = now - sent
                 self._rtt = rtt if not self._rtt else 0.8 * self._rtt + 0.2 * rtt
-                self._error = wrap180(sent[1] - msg["angle"]) if sent[2] else 0.0
+            # the mount's target is the beam extrapolated to the moment of the reply
+            tracking = msg["state"] == "TRACK"
+            self._error = wrap180(msg["target"] - msg["angle"]) if tracking else 0.0
             self._tlm = msg
             self._tlm_time = now
             self.changed.emit()
@@ -265,7 +275,7 @@ class MountLink(QObject):
 
     @pyqtProperty(float, notify=changed)
     def error(self) -> float:
-        """Commanded minus actual mount angle (deg) while tracking."""
+        """Beam minus actual mount angle (deg) while tracking, as the mount sees it."""
         return self._error
 
     @pyqtSlot(float)

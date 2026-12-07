@@ -1278,8 +1278,13 @@ Target positions are geo-referenced from the site.</source>
         <translation>ОСТАНОВ (НЕТ СВЯЗИ)</translation>
     </message>
     <message>
+        <location filename="../qml/MountPanel.qml" line="20"/>
+        <source>CONTROLLED BY ANOTHER CONSOLE</source>
+        <translation>УПРАВЛЯЕТСЯ ДРУГИМ ПУЛЬТОМ</translation>
+    </message>
+    <message>
         <location filename="../qml/MountPanel.qml" line="22"/>
-        <location filename="../qml/MountPanel.qml" line="75"/>
+        <location filename="../qml/MountPanel.qml" line="78"/>
         <source>%1°</source>
         <translation>%1°</translation>
     </message>
@@ -1329,87 +1334,87 @@ Target positions are geo-referenced from the site.</source>
         <translation>СВЯЗЬ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="70"/>
+        <location filename="../qml/MountPanel.qml" line="71"/>
         <source>MOUNT</source>
         <translation>ОПУ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="71"/>
+        <location filename="../qml/MountPanel.qml" line="74"/>
         <source>MOTOR</source>
         <translation>ДВИГАТЕЛЬ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="71"/>
+        <location filename="../qml/MountPanel.qml" line="74"/>
         <source>ON</source>
         <translation>ВКЛ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="71"/>
+        <location filename="../qml/MountPanel.qml" line="74"/>
         <source>RELEASED</source>
         <translation>ОТКЛЮЧЁН</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="72"/>
+        <location filename="../qml/MountPanel.qml" line="75"/>
         <source>ANGLE</source>
         <translation>УГОЛ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="73"/>
+        <location filename="../qml/MountPanel.qml" line="76"/>
         <source>AZIMUTH</source>
         <translation>АЗИМУТ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="75"/>
+        <location filename="../qml/MountPanel.qml" line="78"/>
         <source>ERROR</source>
         <translation>РАССОГЛАС.</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="78"/>
+        <location filename="../qml/MountPanel.qml" line="81"/>
         <source>SPEED</source>
         <translation>СКОРОСТЬ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="78"/>
+        <location filename="../qml/MountPanel.qml" line="81"/>
         <source>%1°/s</source>
         <translation>%1°/с</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="79"/>
+        <location filename="../qml/MountPanel.qml" line="82"/>
         <source>ROUND TRIP</source>
         <translation>ЗАДЕРЖКА</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="79"/>
+        <location filename="../qml/MountPanel.qml" line="82"/>
         <source>%1 ms</source>
         <translation>%1 мс</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="80"/>
+        <location filename="../qml/MountPanel.qml" line="83"/>
         <source>WIFI</source>
         <translation>WI-FI</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="80"/>
+        <location filename="../qml/MountPanel.qml" line="83"/>
         <source>%1 dBm</source>
         <translation>%1 дБм</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="95"/>
+        <location filename="../qml/MountPanel.qml" line="98"/>
         <source>Turn the antenna by this angle</source>
         <translation>Повернуть антенну на этот угол</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="102"/>
+        <location filename="../qml/MountPanel.qml" line="105"/>
         <source>ZERO</source>
         <translation>НОЛЬ</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="103"/>
+        <location filename="../qml/MountPanel.qml" line="106"/>
         <source>The antenna now points at the site heading</source>
         <translation>Антенна сейчас направлена по курсу позиции</translation>
     </message>
     <message>
-        <location filename="../qml/MountPanel.qml" line="112"/>
+        <location filename="../qml/MountPanel.qml" line="115"/>
         <source>While the radar runs, the mount follows the PPI beam: it turns at the rotation period in ROTATE and points at the site heading in FIXED. STOP holds it in place. To align, stop the radar, jog until the antenna points at the site heading, then press ZERO.</source>
         <translation>Пока РЛС работает, ОПУ следует за лучом ИКО: в режиме ВРАЩЕНИЕ вращается с заданным периодом, в режиме НЕПОДВ. направлено по курсу позиции. СТОП удерживает антенну на месте. Для выставки остановите РЛС, доверните антенну на курс позиции и нажмите НОЛЬ.</translation>
     </message>
