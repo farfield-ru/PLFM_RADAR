@@ -1,4 +1,4 @@
-// 10 Settings: site, display, map, recording, host DSP, startup, about.  All persisted.
+// 10 Settings: site, display, map, recording, host DSP, startup, antenna mount, about.  All persisted.
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
@@ -195,7 +195,7 @@ Item {
 
             Panel {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 190
+                Layout.fillHeight: true
                 title: qsTr("LANGUAGE & STARTUP"); code: "10-F"
                 ColumnLayout {
                     anchors.fill: parent
@@ -227,6 +227,23 @@ Item {
                     }
                     Item { Layout.fillHeight: true }
                 }
+            }
+
+        }
+
+        // ---- column 3 -----------------------------------------------------------
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            spacing: 12
+
+            MountPanel {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 470
+                onZeroRequested: root.shell.confirm.ask(qsTr("SET MOUNT ZERO"),
+                    qsTr("Does the antenna point at the site heading (%1°) now? Its current position becomes the mount zero.").arg(prefs.siteHeading.toFixed(1)),
+                    function() { mount.zero(); }, qsTr("SET ZERO"), false)
             }
 
             Panel {

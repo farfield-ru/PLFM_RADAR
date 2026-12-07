@@ -34,6 +34,12 @@ Rectangle {
         Cell { k: qsTr("TGT"); v: tracks.count }
         Cell { k: qsTr("ERR"); v: radar.errors; vc: radar.errors > 0 ? theme.red : theme.text }
         Cell { k: qsTr("STATUS"); v: radar.hasStatus ? qsTr("%1 pkt").arg(radar.statusPackets) : qsTr("none"); vc: radar.hasStatus ? theme.text : theme.textDim }
+        Cell {
+            visible: mount.enabled
+            k: qsTr("MOUNT")
+            v: mount.linked ? qsTr("%1°  Δ%2°").arg(mount.angle.toFixed(1)).arg(mount.error.toFixed(1)) : qsTr("no link")
+            vc: mount.linked ? theme.green : theme.red
+        }
         Item { Layout.fillWidth: true }
         Cell {
             k: radar.site.source === "GPS" ? qsTr("GPS") : qsTr("SITE")

@@ -918,49 +918,49 @@
 <context>
     <name>MapCanvas</name>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="183"/>
+        <location filename="../qml/MapCanvas.qml" line="185"/>
         <source>COVERAGE %1 km</source>
         <translation>ЗОНА ОБЗОРА %1 км</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="226"/>
+        <location filename="../qml/MapCanvas.qml" line="229"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="226"/>
+        <location filename="../qml/MapCanvas.qml" line="229"/>
         <source>MANUAL</source>
         <translation>РУЧНОЙ</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="325"/>
+        <location filename="../qml/MapCanvas.qml" line="329"/>
         <source>N</source>
         <translation>С</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="340"/>
-        <location filename="../qml/MapCanvas.qml" line="352"/>
+        <location filename="../qml/MapCanvas.qml" line="344"/>
+        <location filename="../qml/MapCanvas.qml" line="356"/>
         <source>%1 km</source>
         <translation>%1 км</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="340"/>
-        <location filename="../qml/MapCanvas.qml" line="352"/>
+        <location filename="../qml/MapCanvas.qml" line="344"/>
+        <location filename="../qml/MapCanvas.qml" line="356"/>
         <source>%1 m</source>
         <translation>%1 м</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="352"/>
+        <location filename="../qml/MapCanvas.qml" line="356"/>
         <source>%1  %2° from site</source>
         <translation>%1  %2° от позиции</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="361"/>
+        <location filename="../qml/MapCanvas.qml" line="365"/>
         <source>OFFLINE (cache)</source>
         <translation>НЕТ СЕТИ (кэш)</translation>
     </message>
     <message>
-        <location filename="../qml/MapCanvas.qml" line="362"/>
+        <location filename="../qml/MapCanvas.qml" line="366"/>
         <source>OFFLINE GRID</source>
         <translation>АВТОНОМНАЯ СЕТКА</translation>
     </message>
@@ -1226,6 +1226,195 @@ Target positions are geo-referenced from the site.</source>
     </message>
 </context>
 <context>
+    <name>MountPanel</name>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="7"/>
+        <source>ANTENNA MOUNT</source>
+        <translation>ОПУ АНТЕННЫ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="15"/>
+        <source>OFF</source>
+        <translation>ВЫКЛ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="15"/>
+        <source>SEARCHING</source>
+        <translation>ПОИСК</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="15"/>
+        <source>CONNECTING</source>
+        <translation>ПОДКЛЮЧЕНИЕ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="16"/>
+        <source>LINKED</source>
+        <translation>НА СВЯЗИ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="16"/>
+        <source>NO RESPONSE</source>
+        <translation>НЕТ ОТВЕТА</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="19"/>
+        <source>IDLE</source>
+        <translation>ОЖИДАНИЕ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="19"/>
+        <source>FOLLOWING BEAM</source>
+        <translation>СЛЕДУЕТ ЗА ЛУЧОМ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="19"/>
+        <source>HOLDING</source>
+        <translation>УДЕРЖАНИЕ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="20"/>
+        <source>STOPPED (NO LINK)</source>
+        <translation>ОСТАНОВ (НЕТ СВЯЗИ)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="22"/>
+        <location filename="../qml/MountPanel.qml" line="75"/>
+        <source>%1°</source>
+        <translation>%1°</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="39"/>
+        <source>Follow the beam</source>
+        <translation>Следовать за лучом</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="40"/>
+        <source>drive the mount from this console</source>
+        <translation>управлять ОПУ с этого пульта</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="44"/>
+        <source>Mount address</source>
+        <translation>Адрес ОПУ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="46"/>
+        <source>found %1 at %2</source>
+        <translation>найдено %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="47"/>
+        <source>empty = find automatically</source>
+        <translation>пусто = найти автоматически</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="51"/>
+        <source>auto</source>
+        <translation>авто</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="56"/>
+        <source>Motor power</source>
+        <translation>Питание двигателя</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="57"/>
+        <source>off = driver released, antenna turns freely</source>
+        <translation>выкл = драйвер отключён, антенна вращается свободно</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="67"/>
+        <source>LINK</source>
+        <translation>СВЯЗЬ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="70"/>
+        <source>MOUNT</source>
+        <translation>ОПУ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="71"/>
+        <source>MOTOR</source>
+        <translation>ДВИГАТЕЛЬ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="71"/>
+        <source>ON</source>
+        <translation>ВКЛ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="71"/>
+        <source>RELEASED</source>
+        <translation>ОТКЛЮЧЁН</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="72"/>
+        <source>ANGLE</source>
+        <translation>УГОЛ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="73"/>
+        <source>AZIMUTH</source>
+        <translation>АЗИМУТ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="75"/>
+        <source>ERROR</source>
+        <translation>РАССОГЛАС.</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="78"/>
+        <source>SPEED</source>
+        <translation>СКОРОСТЬ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="78"/>
+        <source>%1°/s</source>
+        <translation>%1°/с</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="79"/>
+        <source>ROUND TRIP</source>
+        <translation>ЗАДЕРЖКА</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="79"/>
+        <source>%1 ms</source>
+        <translation>%1 мс</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="80"/>
+        <source>WIFI</source>
+        <translation>WI-FI</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="80"/>
+        <source>%1 dBm</source>
+        <translation>%1 дБм</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="95"/>
+        <source>Turn the antenna by this angle</source>
+        <translation>Повернуть антенну на этот угол</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="102"/>
+        <source>ZERO</source>
+        <translation>НОЛЬ</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="103"/>
+        <source>The antenna now points at the site heading</source>
+        <translation>Антенна сейчас направлена по курсу позиции</translation>
+    </message>
+    <message>
+        <location filename="../qml/MountPanel.qml" line="112"/>
+        <source>While the radar runs, the mount follows the PPI beam: it turns at the rotation period in ROTATE and points at the site heading in FIXED. STOP holds it in place. To align, stop the radar, jog until the antenna points at the site heading, then press ZERO.</source>
+        <translation>Пока РЛС работает, ОПУ следует за лучом ИКО: в режиме ВРАЩЕНИЕ вращается с заданным периодом, в режиме НЕПОДВ. направлено по курсу позиции. СТОП удерживает антенну на месте. Для выставки остановите РЛС, доверните антенну на курс позиции и нажмите НОЛЬ.</translation>
+    </message>
+</context>
+<context>
     <name>OverviewView</name>
     <message>
         <location filename="../qml/OverviewView.qml" line="16"/>
@@ -1312,48 +1501,58 @@ Target positions are geo-referenced from the site.</source>
 <context>
     <name>PPIScope</name>
     <message>
-        <location filename="../qml/PPIScope.qml" line="109"/>
-        <location filename="../qml/PPIScope.qml" line="292"/>
+        <location filename="../qml/PPIScope.qml" line="115"/>
+        <location filename="../qml/PPIScope.qml" line="304"/>
         <source>%1 m</source>
         <translation>%1 м</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="157"/>
+        <location filename="../qml/PPIScope.qml" line="164"/>
         <source>N</source>
         <translation>С</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="342"/>
+        <location filename="../qml/PPIScope.qml" line="379"/>
         <source>BRG %1°</source>
         <translation>ПЕЛ %1°</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="342"/>
+        <location filename="../qml/PPIScope.qml" line="379"/>
         <source>BORESIGHT %1°</source>
         <translation>ОСЬ ЛУЧА %1°</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="347"/>
+        <location filename="../qml/PPIScope.qml" line="385"/>
+        <source>MOUNT %1°  Δ%2°</source>
+        <translation>ОПУ %1°  Δ%2°</translation>
+    </message>
+    <message>
+        <location filename="../qml/PPIScope.qml" line="387"/>
+        <source>MOUNT: NO LINK</source>
+        <translation>ОПУ: НЕТ СВЯЗИ</translation>
+    </message>
+    <message>
+        <location filename="../qml/PPIScope.qml" line="393"/>
         <source>RNG %1 m</source>
         <translation>ДАЛЬН %1 м</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="352"/>
+        <location filename="../qml/PPIScope.qml" line="398"/>
         <source>TGT %1</source>
         <translation>ЦЕЛИ %1</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="357"/>
+        <location filename="../qml/PPIScope.qml" line="403"/>
         <source>%1 m / %2°</source>
         <translation>%1 м / %2°</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="358"/>
+        <location filename="../qml/PPIScope.qml" line="404"/>
         <source>ASSUMED %1 s/rev</source>
         <translation>ПРИНЯТО %1 с/об</translation>
     </message>
     <message>
-        <location filename="../qml/PPIScope.qml" line="358"/>
+        <location filename="../qml/PPIScope.qml" line="404"/>
         <source>FIXED BEAM</source>
         <translation>НЕПОДВИЖНЫЙ ЛУЧ</translation>
     </message>
@@ -1361,7 +1560,7 @@ Target positions are geo-referenced from the site.</source>
 <context>
     <name>Panel</name>
     <message>
-        <location filename="../qml/Panel.qml" line="117"/>
+        <location filename="../qml/Panel.qml" line="118"/>
         <source>SRC ▸ %1</source>
         <translation>ИСТ ▸ %1</translation>
     </message>
@@ -1369,7 +1568,7 @@ Target positions are geo-referenced from the site.</source>
 <context>
     <name>PolarPattern</name>
     <message>
-        <location filename="../qml/PolarPattern.qml" line="67"/>
+        <location filename="../qml/PolarPattern.qml" line="68"/>
         <source>%1 dB</source>
         <translation>%1 дБ</translation>
     </message>
@@ -1541,329 +1740,329 @@ Target positions are geo-referenced from the site.</source>
 <context>
     <name>RadarConsole</name>
     <message>
-        <location filename="../controller.py" line="43"/>
+        <location filename="../controller.py" line="44"/>
         <source>LIVE</source>
         <translation>РЛС</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="44"/>
+        <location filename="../controller.py" line="45"/>
         <source>MOCK</source>
         <translation>ЭМУЛ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="45"/>
+        <location filename="../controller.py" line="46"/>
         <source>REPLAY</source>
         <translation>ВОСПР</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="46"/>
+        <location filename="../controller.py" line="47"/>
         <source>SIM</source>
         <translation>СИМ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="49"/>
+        <location filename="../controller.py" line="50"/>
         <source>thermal</source>
         <translation>тепловая</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="50"/>
+        <location filename="../controller.py" line="51"/>
         <source>ember</source>
         <translation>пламя</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="51"/>
+        <location filename="../controller.py" line="52"/>
         <source>green</source>
         <translation>зелёная</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="52"/>
+        <location filename="../controller.py" line="53"/>
         <source>gray</source>
         <translation>серая</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="53"/>
+        <location filename="../controller.py" line="54"/>
         <source>spectral</source>
         <translation>спектральная</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="191"/>
+        <location filename="../controller.py" line="194"/>
         <source>Chirps/elevation ≠ 32: FPGA flags a frame-size mismatch</source>
         <translation>Импульсов на угол места ≠ 32: ПЛИС сообщит о несоответствии размера кадра</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="196"/>
-        <location filename="../controller.py" line="302"/>
+        <location filename="../controller.py" line="199"/>
+        <location filename="../controller.py" line="316"/>
         <source>Not sent: {0}</source>
         <translation>Не отправлено: {0}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="271"/>
+        <location filename="../controller.py" line="285"/>
         <source>{mode} running: {source}</source>
         <translation>{mode} работает: {source}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="312"/>
+        <location filename="../controller.py" line="326"/>
         <source>Opcode must be hex (e.g. 26), value decimal or 0x-hex</source>
         <translation>Код — шестнадцатеричный (например 26), значение — десятичное или 0x…</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="314"/>
+        <location filename="../controller.py" line="328"/>
         <source>Opcode 0x00-0xFF, value 0-65535</source>
         <translation>Код 0x00-0xFF, значение 0-65535</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="325"/>
+        <location filename="../controller.py" line="339"/>
         <source>Add target needs SIM mode</source>
         <translation>Добавление целей доступно только в режиме СИМ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="357"/>
+        <location filename="../controller.py" line="371"/>
         <source>Recording saved: {path} ({n} frames)</source>
         <translation>Запись сохранена: {path} (кадров: {n})</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="361"/>
+        <location filename="../controller.py" line="375"/>
         <source>Start a session before recording</source>
         <translation>Перед записью запустите сеанс</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="368"/>
+        <location filename="../controller.py" line="382"/>
         <source>Recording to {0}</source>
         <translation>Запись в {0}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="379"/>
+        <location filename="../controller.py" line="393"/>
         <source>Select an STM32 GPS device first</source>
         <translation>Сначала выберите устройство GPS STM32</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="382"/>
+        <location filename="../controller.py" line="396"/>
         <source>GPS: {0}</source>
         <translation>GPS: {0}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="384"/>
+        <location filename="../controller.py" line="398"/>
         <source>Could not open the STM32 GPS device</source>
         <translation>Не удалось открыть устройство GPS STM32</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="403"/>
+        <location filename="../controller.py" line="417"/>
         <source>Site follows GPS while the STM32 link is connected</source>
         <translation>Пока подключён STM32, позиция берётся от GPS</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="407"/>
+        <location filename="../controller.py" line="421"/>
         <source>Site set to {0:.6f}, {1:.6f}</source>
         <translation>Позиция установлена: {0:.6f}, {1:.6f}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="425"/>
+        <location filename="../controller.py" line="439"/>
         <source>Preferences restored to defaults</source>
         <translation>Настройки сброшены к значениям по умолчанию</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="430"/>
+        <location filename="../controller.py" line="444"/>
         <source>Log saved: {0}</source>
         <translation>Журнал сохранён: {0}</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="638"/>
+        <location filename="../controller.py" line="652"/>
         <source>Carrier</source>
         <translation>Несущая</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="638"/>
+        <location filename="../controller.py" line="652"/>
         <source>{0:.2f} GHz</source>
         <translation>{0:.2f} ГГц</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="640"/>
+        <location filename="../controller.py" line="654"/>
         <source>DDC rate</source>
         <translation>Частота DDC</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="640"/>
+        <location filename="../controller.py" line="654"/>
         <source>{0:.0f} MSPS</source>
         <translation>{0:.0f} Мвыб/с</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="642"/>
+        <location filename="../controller.py" line="656"/>
         <source>Chirp BW</source>
         <translation>Полоса ЛЧМ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="642"/>
+        <location filename="../controller.py" line="656"/>
         <source>{0:.0f} MHz</source>
         <translation>{0:.0f} МГц</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="644"/>
+        <location filename="../controller.py" line="658"/>
         <source>Long chirp</source>
         <translation>Длинный импульс</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="644"/>
-        <location filename="../controller.py" line="646"/>
+        <location filename="../controller.py" line="658"/>
+        <location filename="../controller.py" line="660"/>
         <source>{0:.0f} µs</source>
         <translation>{0:.0f} мкс</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="646"/>
+        <location filename="../controller.py" line="660"/>
         <source>PRI</source>
         <translation>Период повторения</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="647"/>
+        <location filename="../controller.py" line="661"/>
         <source>Range bin</source>
         <translation>Элемент дальности</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="647"/>
+        <location filename="../controller.py" line="661"/>
         <source>{0:.2f} m</source>
         <translation>{0:.2f} м</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="649"/>
+        <location filename="../controller.py" line="663"/>
         <source>Max range</source>
         <translation>Макс. дальность</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="649"/>
+        <location filename="../controller.py" line="663"/>
         <source>{0:.0f} m</source>
         <translation>{0:.0f} м</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="651"/>
+        <location filename="../controller.py" line="665"/>
         <source>Velocity bin</source>
         <translation>Элемент скорости</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="651"/>
+        <location filename="../controller.py" line="665"/>
         <source>{0:.2f} m/s</source>
         <translation>{0:.2f} м/с</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="653"/>
+        <location filename="../controller.py" line="667"/>
         <source>Max velocity</source>
         <translation>Макс. скорость</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="653"/>
+        <location filename="../controller.py" line="667"/>
         <source>±{0:.1f} m/s</source>
         <translation>±{0:.1f} м/с</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="655"/>
+        <location filename="../controller.py" line="669"/>
         <source>Frame</source>
         <translation>Кадр</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="667"/>
+        <location filename="../controller.py" line="681"/>
         <source>NO STATUS</source>
         <translation>Н/Д</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="667"/>
+        <location filename="../controller.py" line="681"/>
         <source>NOT RUN</source>
         <translation>НЕ ЗАП.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="670"/>
+        <location filename="../controller.py" line="684"/>
         <source>RUNNING</source>
         <translation>ВЫПОЛН.</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="672"/>
+        <location filename="../controller.py" line="686"/>
         <source>PASS</source>
         <translation>НОРМА</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="672"/>
+        <location filename="../controller.py" line="686"/>
         <source>FAIL</source>
         <translation>ОТКАЗ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="692"/>
+        <location filename="../controller.py" line="706"/>
         <source>Radar mode</source>
         <translation>Режим РЛС</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="694"/>
+        <location filename="../controller.py" line="708"/>
         <source>Stream</source>
         <translation>Поток</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="695"/>
+        <location filename="../controller.py" line="709"/>
         <source>Threshold</source>
         <translation>Порог</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="696"/>
+        <location filename="../controller.py" line="710"/>
         <source>Long chirp/listen</source>
         <translation>Длинный имп./приём</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="697"/>
+        <location filename="../controller.py" line="711"/>
         <source>Guard</source>
         <translation>Защитный интервал</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="698"/>
+        <location filename="../controller.py" line="712"/>
         <source>Short chirp/listen</source>
         <translation>Короткий имп./приём</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="700"/>
+        <location filename="../controller.py" line="714"/>
         <source>Chirps/elev</source>
         <translation>Имп./угол места</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="701"/>
+        <location filename="../controller.py" line="715"/>
         <source>Range mode</source>
         <translation>Режим дальности</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="703"/>
+        <location filename="../controller.py" line="717"/>
         <source>AGC</source>
         <translation>АРУ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="704"/>
+        <location filename="../controller.py" line="718"/>
         <source>AUTO</source>
         <translation>АВТО</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="704"/>
+        <location filename="../controller.py" line="718"/>
         <source>MANUAL</source>
         <translation>РУЧНОЙ</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="711"/>
+        <location filename="../controller.py" line="725"/>
         <source>FT2232H hardware link</source>
         <translation>связь с аппаратурой FT2232H</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="712"/>
+        <location filename="../controller.py" line="726"/>
         <source>STM32 GPS link</source>
         <translation>связь с GPS STM32</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="714"/>
+        <location filename="../controller.py" line="728"/>
         <source>HDF5 record/replay</source>
         <translation>запись/воспроизведение HDF5</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="716"/>
+        <location filename="../controller.py" line="730"/>
         <source>DBSCAN clustering</source>
         <translation>кластеризация DBSCAN</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="717"/>
+        <location filename="../controller.py" line="731"/>
         <source>Kalman tracking</source>
         <translation>сопровождение (фильтр Калмана)</translation>
     </message>
     <message>
-        <location filename="../controller.py" line="718"/>
+        <location filename="../controller.py" line="732"/>
         <source>host DSP extras</source>
         <translation>доп. обработка на ПК</translation>
     </message>
@@ -1891,32 +2090,32 @@ Target positions are geo-referenced from the site.</source>
         <translation>НЕТ ИСТОЧНИКА — НАЖМИТЕ ПУСК</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="99"/>
+        <location filename="../qml/RangeDopplerView.qml" line="101"/>
         <source>PIN</source>
         <translation>ФИКС</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="99"/>
+        <location filename="../qml/RangeDopplerView.qml" line="101"/>
         <source>PK</source>
         <translation>ПИК</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="142"/>
+        <location filename="../qml/RangeDopplerView.qml" line="144"/>
         <source>%1 m</source>
         <translation>%1 м</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="143"/>
+        <location filename="../qml/RangeDopplerView.qml" line="145"/>
         <source>%1 m/s</source>
         <translation>%1 м/с</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="144"/>
+        <location filename="../qml/RangeDopplerView.qml" line="146"/>
         <source>%1 dB</source>
         <translation>%1 дБ</translation>
     </message>
     <message>
-        <location filename="../qml/RangeDopplerView.qml" line="144"/>
+        <location filename="../qml/RangeDopplerView.qml" line="146"/>
         <source>DET</source>
         <translation>ОБН</translation>
     </message>
@@ -2734,17 +2933,32 @@ Target positions are geo-referenced from the site.</source>
         <translation>СБРОС</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="236"/>
+        <location filename="../qml/SettingsView.qml" line="244"/>
+        <source>SET MOUNT ZERO</source>
+        <translation>УСТАНОВИТЬ НОЛЬ ОПУ</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="245"/>
+        <source>Does the antenna point at the site heading (%1°) now? Its current position becomes the mount zero.</source>
+        <translation>Антенна сейчас направлена по курсу позиции (%1°)? Текущее положение станет нулём ОПУ.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="246"/>
+        <source>SET ZERO</source>
+        <translation>УСТАНОВИТЬ НОЛЬ</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsView.qml" line="253"/>
         <source>ABOUT</source>
         <translation>О ПРОГРАММЕ</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="241"/>
+        <location filename="../qml/SettingsView.qml" line="258"/>
         <source>AERIS-10 RADAR CONSOLE V8</source>
         <translation>ПУЛЬТ РЛС AERIS-10 V8</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsView.qml" line="245"/>
+        <location filename="../qml/SettingsView.qml" line="262"/>
         <source>Qt Quick front end on the V7 backend (radar_protocol, v7.workers, v7.replay, v7.software_fpga). All views are GPU-rendered.</source>
         <translation>Интерфейс Qt Quick поверх ядра V7 (radar_protocol, v7.workers, v7.replay, v7.software_fpga). Все виды отрисовываются на GPU.</translation>
     </message>
@@ -2943,26 +3157,41 @@ Target positions are geo-referenced from the site.</source>
     </message>
     <message>
         <location filename="../qml/StatusStrip.qml" line="39"/>
+        <source>MOUNT</source>
+        <translation>ОПУ</translation>
+    </message>
+    <message>
+        <location filename="../qml/StatusStrip.qml" line="40"/>
+        <source>%1°  Δ%2°</source>
+        <translation>%1°  Δ%2°</translation>
+    </message>
+    <message>
+        <location filename="../qml/StatusStrip.qml" line="40"/>
+        <source>no link</source>
+        <translation>нет связи</translation>
+    </message>
+    <message>
+        <location filename="../qml/StatusStrip.qml" line="45"/>
         <source>GPS</source>
         <translation>GPS</translation>
     </message>
     <message>
-        <location filename="../qml/StatusStrip.qml" line="39"/>
+        <location filename="../qml/StatusStrip.qml" line="45"/>
         <source>SITE</source>
         <translation>ПОЗИЦИЯ</translation>
     </message>
     <message>
-        <location filename="../qml/StatusStrip.qml" line="40"/>
+        <location filename="../qml/StatusStrip.qml" line="46"/>
         <source>HDG %1°</source>
         <translation>КУРС %1°</translation>
     </message>
     <message>
-        <location filename="../qml/StatusStrip.qml" line="43"/>
+        <location filename="../qml/StatusStrip.qml" line="49"/>
         <source>REC</source>
         <translation>ЗАП</translation>
     </message>
     <message>
-        <location filename="../qml/StatusStrip.qml" line="43"/>
+        <location filename="../qml/StatusStrip.qml" line="49"/>
         <source>%1 fr</source>
         <translation>%1 кадр.</translation>
     </message>
@@ -2970,177 +3199,177 @@ Target positions are geo-referenced from the site.</source>
 <context>
     <name>TopBar</name>
     <message>
-        <location filename="../qml/TopBar.qml" line="54"/>
+        <location filename="../qml/TopBar.qml" line="56"/>
         <source>AERIS-10</source>
         <translation>AERIS-10</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="59"/>
+        <location filename="../qml/TopBar.qml" line="61"/>
         <source>RADAR CONSOLE · 10.5 GHz PLFM</source>
         <translation>ПУЛЬТ РЛС · 10,5 ГГц ЛЧМ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="70"/>
+        <location filename="../qml/TopBar.qml" line="72"/>
         <source>SOURCE</source>
         <translation>ИСТОЧНИК</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="76"/>
+        <location filename="../qml/TopBar.qml" line="78"/>
         <source>LIVE</source>
         <translation>РЛС</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="76"/>
+        <location filename="../qml/TopBar.qml" line="78"/>
         <source>Radar hardware over USB (FT2232H / FT601)</source>
         <translation>Аппаратура РЛС по USB (FT2232H / FT601)</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="77"/>
+        <location filename="../qml/TopBar.qml" line="79"/>
         <source>MOCK</source>
         <translation>ЭМУЛ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="77"/>
+        <location filename="../qml/TopBar.qml" line="79"/>
         <source>Built-in USB packet generator (no hardware)</source>
         <translation>Встроенный генератор USB-пакетов (без аппаратуры)</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="78"/>
+        <location filename="../qml/TopBar.qml" line="80"/>
         <source>REPLAY</source>
         <translation>ВОСПР</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="78"/>
+        <location filename="../qml/TopBar.qml" line="80"/>
         <source>Recorded data through the software FPGA</source>
         <translation>Записанные данные через программную ПЛИС</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="79"/>
+        <location filename="../qml/TopBar.qml" line="81"/>
         <source>SIM</source>
         <translation>СИМ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="79"/>
+        <location filename="../qml/TopBar.qml" line="81"/>
         <source>Offline demonstration: simulated frames and targets</source>
         <translation>Автономная демонстрация: моделируемые кадры и цели</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="88"/>
+        <location filename="../qml/TopBar.qml" line="90"/>
         <source>USB INTERFACE</source>
         <translation>ИНТЕРФЕЙС USB</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="95"/>
+        <location filename="../qml/TopBar.qml" line="97"/>
         <source>FT2232H = production board, FT601 = premium board</source>
         <translation>FT2232H — серийная плата, FT601 — расширенная</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="103"/>
+        <location filename="../qml/TopBar.qml" line="105"/>
         <source>REPLAY SOURCE</source>
         <translation>ИСТОЧНИК ВОСПРОИЗВЕДЕНИЯ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="112"/>
+        <location filename="../qml/TopBar.qml" line="114"/>
         <source>(default) co-sim real data</source>
         <translation>(по умолч.) данные co-sim</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="118"/>
+        <location filename="../qml/TopBar.qml" line="120"/>
         <source>FILE</source>
         <translation>ФАЙЛ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="118"/>
+        <location filename="../qml/TopBar.qml" line="120"/>
         <source>HDF5 recording (.h5) or raw IQ (.npy)</source>
         <translation>Запись HDF5 (.h5) или сырые I/Q (.npy)</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="119"/>
+        <location filename="../qml/TopBar.qml" line="121"/>
         <source>DIR</source>
         <translation>ПАПКА</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="119"/>
+        <location filename="../qml/TopBar.qml" line="121"/>
         <source>Co-sim directory (doppler_map_i/q.npy)</source>
         <translation>Каталог co-sim (doppler_map_i/q.npy)</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="141"/>
+        <location filename="../qml/TopBar.qml" line="143"/>
         <source>%1 · RUNNING</source>
         <translation>%1 · РАБОТА</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="141"/>
+        <location filename="../qml/TopBar.qml" line="143"/>
         <source>IDLE</source>
         <translation>ОЖИДАНИЕ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="142"/>
+        <location filename="../qml/TopBar.qml" line="144"/>
         <source>%1 fps</source>
         <translation>%1 кадр/с</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="142"/>
+        <location filename="../qml/TopBar.qml" line="144"/>
         <source>select a source</source>
         <translation>выберите источник</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="146"/>
+        <location filename="../qml/TopBar.qml" line="148"/>
         <source>■ STOP</source>
         <translation>■ СТОП</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="146"/>
+        <location filename="../qml/TopBar.qml" line="148"/>
         <source>▶ START</source>
         <translation>▶ ПУСК</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="149"/>
+        <location filename="../qml/TopBar.qml" line="151"/>
         <source>Stop the session</source>
         <translation>Остановить сеанс</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="149"/>
+        <location filename="../qml/TopBar.qml" line="151"/>
         <source>Start %1</source>
         <translation>Запустить %1</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="158"/>
+        <location filename="../qml/TopBar.qml" line="160"/>
         <source>● REC</source>
         <translation>● ЗАП</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="159"/>
+        <location filename="../qml/TopBar.qml" line="161"/>
         <source>Recording needs h5py</source>
         <translation>Для записи нужен h5py</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="159"/>
+        <location filename="../qml/TopBar.qml" line="161"/>
         <source>%1 · %2 frames</source>
         <translation>%1 · кадров: %2</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="159"/>
+        <location filename="../qml/TopBar.qml" line="161"/>
         <source>Record frames to HDF5</source>
         <translation>Запись кадров в HDF5</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="179"/>
+        <location filename="../qml/TopBar.qml" line="181"/>
         <source>%1 ERR</source>
         <translation>%1 ОШ</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="180"/>
+        <location filename="../qml/TopBar.qml" line="182"/>
         <source>%1 WARN</source>
         <translation>%1 ПРЕД</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="184"/>
+        <location filename="../qml/TopBar.qml" line="186"/>
         <source>Open the log (clears the counters)</source>
         <translation>Открыть журнал (сбрасывает счётчики)</translation>
     </message>
     <message>
-        <location filename="../qml/TopBar.qml" line="198"/>
+        <location filename="../qml/TopBar.qml" line="200"/>
         <source>LOCAL %1</source>
         <translation>МЕСТН %1</translation>
     </message>

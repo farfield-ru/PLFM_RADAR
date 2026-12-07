@@ -58,6 +58,10 @@ DEFAULTS: dict[str, Any] = {
     "dspEps": 100.0,
     "dspMinSamples": 2,
     "dspTracking": True,
+    # antenna mount (v8.mount)
+    "mountEnabled": False,
+    "mountHost": "",             # "" = auto-discover from HELLO beacons
+    "mountMotor": True,          # driver ENABLE while linked
     # shell
     "lastView": 0,
     "language": "ru",            # ru | en | auto (system language)

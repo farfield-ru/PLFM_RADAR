@@ -129,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
                       ("video", console.display), ("registers", console.registers),
                       ("tracks", console.tracks), ("agc", console.agc),
                       ("beam", console.beam), ("logModel", console.log_model),
+                      ("mount", console.mount),
                       ("tileStore", tile_store)):
         ctx.setContextProperty(name, obj)
     ctx.setContextProperty("startFullscreen", bool(args.fullscreen))

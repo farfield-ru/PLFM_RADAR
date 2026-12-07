@@ -792,6 +792,206 @@ class TestController(unittest.TestCase):
 
 
 # =============================================================================
+# Antenna mount link (v8.mount <-> 9_Firmware/9_4_Mount over UDP)
+# =============================================================================
+class TestMountProtocol(unittest.TestCase):
+    def test_set_message(self):
+        from v8.mount import Setpoint, format_set
+        self.assertEqual(format_set(7, Setpoint(True, 370.5, 90.0), True),
+                         b"AER1 SET 7 T 10.500 90.000 1")
+        self.assertEqual(format_set(8, Setpoint(True, -90.0, -45.0), False),
+                         b"AER1 SET 8 T 270.000 -45.000 0")
+        # hold carries no motion, whatever the setpoint says
+        self.assertEqual(format_set(9, Setpoint(False, 123.0, 50.0), True),
+                         b"AER1 SET 9 H 0.000 0.000 1")
+
+    def test_parse_hello_and_telemetry(self):
+        from v8.mount import parse
+        self.assertEqual(parse(b"AER1 HELLO aeris-mount 1.0 1600"),
+                         {"kind": "HELLO", "name": "aeris-mount", "fw": "1.0", "stepsPerRev": 1600})
+        tlm = parse(b"AER1 TLM 42 90.225 89.9 90.500 TRACK 1 -40 401")
+        self.assertEqual((tlm["seq"], tlm["angle"], tlm["state"], tlm["motor"], tlm["steps"]),
+                         (42, 90.225, "TRACK", True, 401))
+
+    def test_parse_rejects_garbage(self):
+        from v8.mount import parse
+        for bad in (b"", b"AER1", b"AER2 HELLO x 1 2", b"AER1 TLM 1 2", b"AER1 TLM x 1 2 3 S 1 0 0",
+                    b"AER1 HELLO m fw notanint", b"\xff\xfe", b"AER1 SET 1 T 0 0 1"):
+            self.assertIsNone(parse(bad), bad)
+
+    def test_wrap180(self):
+        from v8.mount import wrap180
+        for raw, wrapped in ((0, 0), (179, 179), (181, -179), (-181, 179), (360, 0), (725, 5)):
+            self.assertAlmostEqual(wrap180(raw), wrapped)
+
+
+class _FakeMount:
+    """Minimal stand-in for the firmware: HELLO beacons, TLM replies, records commands."""
+
+    def __init__(self, console_port):
+        import socket
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.setblocking(False)
+        self.port = self.sock.getsockname()[1]
+        self.console = ("127.0.0.1", console_port)
+        self.received: list[str] = []
+        self.angle = 12.5
+        self.reply = True
+
+    def hello(self):
+        self.sock.sendto(b"AER1 HELLO fake-mount 9.9 1600", self.console)
+
+    def poll(self):
+        while True:
+            try:
+                data, addr = self.sock.recvfrom(256)
+            except BlockingIOError:
+                return
+            msg = data.decode()
+            self.received.append(msg)
+            if self.reply:
+                seq = msg.split()[2]
+                state = "TRACK" if " T " in msg else "HOLD"
+                self.sock.sendto(f"AER1 TLM {seq} {self.angle} 0.0 0.0 {state} 1 -42 56".encode(),
+                                 addr)
+
+    def close(self):
+        self.sock.close()
+
+
+def _free_udp_port():
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@unittest.skipUnless(_pyqt6_available(), "PyQt6 not installed")
+class TestMountLink(unittest.TestCase):
+    def setUp(self):
+        _app()
+        from PyQt6.QtCore import QSettings
+        from v8.mount import MountLink, Setpoint
+        from v8.prefs import Prefs
+        self.tmp = tempfile.TemporaryDirectory()
+        self.prefs = Prefs(QSettings(str(Path(self.tmp.name) / "m.ini"),
+                                     QSettings.Format.IniFormat))
+        listen = _free_udp_port()
+        self.fake = _FakeMount(listen)
+        self.sp = Setpoint(True, 30.0, 90.0)
+        self.link = MountLink(self.prefs, lambda lead: self.sp, cmd_port=self.fake.port,
+                              listen_port=listen)
+
+    def tearDown(self):
+        self.link.shutdown()
+        self.fake.close()
+        self.tmp.cleanup()
+
+    def _run(self, until, timeout=3.0):
+        def step():
+            self.fake.poll()
+            return until()
+        return _pump(step, timeout)
+
+    def test_disabled_link_sends_nothing(self):
+        self.fake.hello()
+        self.assertTrue(self._run(lambda: self.link.discoveredHost == "127.0.0.1"))
+        _pump(lambda: False, 0.3)
+        self.fake.poll()
+        self.assertEqual(self.fake.received, [])
+        self.assertEqual(self.link.state, "off")
+
+    def test_discovery_streaming_and_telemetry(self):
+        self.prefs.set("mountEnabled", True)
+        self.assertEqual(self.link.state, "searching")
+        self.fake.hello()
+        self.assertTrue(self._run(lambda: self.link.linked))
+        self.assertEqual((self.link.name, self.link.stepsPerRev, self.link.host),
+                         ("fake-mount", 1600, "127.0.0.1"))
+        n0 = len(self.fake.received)
+        _pump(lambda: self.fake.poll() or False, 0.5)
+        sets = [m for m in self.fake.received[n0:] if m.split()[1] == "SET"]
+        self.assertGreaterEqual(len(sets), 6)            # ~20 Hz
+        f = sets[-1].split()
+        self.assertEqual((f[3], float(f[4]), float(f[5]), f[6]), ("T", 30.0, 90.0, "1"))
+        self.assertAlmostEqual(self.link.angle, 12.5)
+        self.assertAlmostEqual(self.link.error, 17.5)    # commanded 30 - actual 12.5
+        self.assertGreater(self.link.rttMs, 0.0)
+        self.assertEqual((self.link.mountState, self.link.rssi), ("TRACK", -42))
+
+    def test_motor_flag_hold_and_disable(self):
+        from v8.mount import Setpoint
+        self.prefs.set("mountHost", "127.0.0.1")          # manual address, no beacon needed
+        self.prefs.set("mountMotor", False)
+        self.sp = Setpoint(False)
+        self.prefs.set("mountEnabled", True)
+        self.assertTrue(self._run(lambda: self.link.linked))
+        self.assertTrue(self.fake.received[-1].endswith(" H 0.000 0.000 0"))
+        self.prefs.set("mountEnabled", False)
+        _pump(lambda: self.fake.poll() or False, 0.3)
+        n = len(self.fake.received)
+        self.assertEqual(self.fake.received[-1].split()[3], "H")   # one final hold on disable
+        _pump(lambda: self.fake.poll() or False, 0.3)
+        self.assertEqual(len(self.fake.received), n)                # then silence
+
+    def test_jog_zero_and_link_loss(self):
+        self.prefs.set("mountHost", "127.0.0.1")
+        self.prefs.set("mountEnabled", True)
+        self.assertTrue(self._run(lambda: self.link.linked))
+        self.link.jog(-1.5)
+        self.link.zero()
+        self.assertTrue(self._run(lambda: any(" JOG " in m for m in self.fake.received)
+                                  and any(" ZERO " in m for m in self.fake.received)))
+        jog = next(m for m in self.fake.received if " JOG " in m)
+        self.assertTrue(jog.endswith(" -1.500"))
+        self.fake.reply = False
+        self.assertTrue(self._run(lambda: self.link.state == "lost", 4.0))
+        self.assertTrue(math.isnan(self.link.angleNow()))
+
+
+@unittest.skipUnless(_pyqt6_available(), "PyQt6 not installed")
+class TestMountSetpoint(unittest.TestCase):
+    """The console commands what the PPI shows: beam azimuth minus site heading."""
+
+    def setUp(self):
+        _app()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.c, _ = _console(self.tmp.name)
+        self.c.prefs.set("siteHeading", 30.0)
+
+    def tearDown(self):
+        self.c.shutdown()
+        self.tmp.cleanup()
+
+    def _running(self, on):
+        return mock.patch.object(type(self.c.session), "running", new_callable=mock.PropertyMock,
+                                 return_value=on)
+
+    def test_hold_while_stopped(self):
+        with self._running(False):
+            self.assertFalse(self.c._mount_setpoint(0.0).track)
+
+    def test_rotate_follows_the_beam(self):
+        self.c.prefs.set("ppiScan", "rotate")
+        self.c.prefs.set("ppiPeriod", 4.0)
+        with self._running(True), mock.patch.object(self.c.display, "scope_time",
+                                                    return_value=10.5):
+            sp = self.c._mount_setpoint(0.02)
+            beam = self.c.beam_azimuth(10.52)
+        self.assertTrue(sp.track)
+        self.assertAlmostEqual(sp.speed, 90.0)
+        self.assertAlmostEqual(sp.angle, (beam - 30.0) % 360.0)
+        self.assertAlmostEqual(sp.angle, (90.0 * 10.52) % 360.0)
+
+    def test_fixed_points_at_the_site_heading(self):
+        self.c.prefs.set("ppiScan", "fixed")
+        with self._running(True):
+            sp = self.c._mount_setpoint(0.0)
+        self.assertEqual((sp.track, sp.angle, sp.speed), (True, 0.0, 0.0))
+
+
+# =============================================================================
 # Translations (Qt Linguist catalogue in v8/translations)
 # =============================================================================
 _TS = Path(__file__).resolve().parent / "v8" / "translations" / "aeris10_ru.ts"

@@ -24,6 +24,7 @@ from .agc import AgcMonitor
 from .beam import BeamTool
 from .display import FrameDisplay, LiveImageProvider
 from .models import LogModel, TrackModel
+from .mount import MountLink, Setpoint
 from .ppi import PPIReturn
 from .session import DEFAULT_REPLAY, INTERFACES, MODES, RadarSession, SessionError
 from .tiles import SERVERS, TileStore
@@ -101,6 +102,7 @@ class RadarConsole(QObject):
         self.beam = BeamTool(provider, self)
         self.display = FrameDisplay(provider, prefs, self.beam_azimuth, self._ppi_returns,
                                     self._wf.max_range_m, BeamTool.azimuth_beamwidth_deg(), self)
+        self.mount = MountLink(prefs, self._mount_setpoint, self)
 
         self._last_status: StatusResponse | None = None
         self._last_status_t = 0.0
@@ -136,6 +138,7 @@ class RadarConsole(QObject):
     # ==================================================================
     def shutdown(self) -> None:
         self._stats_timer.stop()
+        self.mount.shutdown()
         self.session.shutdown()
         self.prefs.sync()
         logging.getLogger().removeHandler(self.log_model.handler)
@@ -238,11 +241,22 @@ class RadarConsole(QObject):
             return "rotate" if self.session.mode == "SIM" else "fixed"
         return mode
 
-    def beam_azimuth(self, t: float) -> float:
+    def beam_rate(self) -> float:
+        """Beam azimuth rate (deg/s): one turn per period when rotating, else 0."""
         if self.scan_mode() == "rotate":
-            period = max(float(self.prefs.get("ppiPeriod")), 0.5)
-            return (self._site.heading + 360.0 * t / period) % 360.0
-        return self._site.heading % 360.0
+            return 360.0 / max(float(self.prefs.get("ppiPeriod")), 0.5)
+        return 0.0
+
+    def beam_azimuth(self, t: float) -> float:
+        return (self._site.heading + self.beam_rate() * t) % 360.0
+
+    def _mount_setpoint(self, lead_s: float) -> Setpoint:
+        """What the antenna mount should do now: follow the beam while running, else hold."""
+        if not self.session.running:
+            return Setpoint(track=False)
+        t = self.display.scope_time() + lead_s
+        return Setpoint(track=True, angle=(self.beam_azimuth(t) - self._site.heading) % 360.0,
+                        speed=self.beam_rate())
 
     @pyqtSlot(result=float)
     def beamNow(self) -> float:

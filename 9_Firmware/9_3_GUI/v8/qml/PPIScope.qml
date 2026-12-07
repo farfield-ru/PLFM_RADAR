@@ -11,6 +11,7 @@ Item {
     property bool trails: prefs.ppiTrails
     property real zoom: prefs.ppiZoom
     property real beamAz: 0
+    property real mountAz: NaN   // mechanical mount angle, extrapolated per frame
     property bool compact: false
     readonly property bool rotating: radar.scanMode === "rotate"
     readonly property real side: Math.min(width, height)
@@ -38,7 +39,10 @@ Item {
 
     FrameAnimation {
         running: root.visible
-        onTriggered: root.beamAz = radar.beamNow()
+        onTriggered: {
+            root.beamAz = radar.beamNow();
+            root.mountAz = mount.enabled ? mount.angleNow() : NaN;
+        }
     }
 
     // ---- bezel ---------------------------------------------------------
@@ -338,6 +342,31 @@ Item {
             prefs.ppiZoom = Math.max(1, Math.min(8, z));
         }
     }
+    // ---- antenna mount: where the real antenna points (when linked) ----
+    Item {
+        visible: !isNaN(root.mountAz)
+        x: root.cx; y: root.cy
+        width: 0; height: 0
+        rotation: radar.site.heading + root.mountAz
+        Rectangle {
+            x: -0.5; y: -root.radius
+            width: 1; height: root.radius
+            antialiasing: true
+            color: Qt.rgba(1.0, 0.70, 0.25, 0.45)
+        }
+        Shape {   // pointer on the bezel, tip on the scope edge
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: theme.amber; strokeWidth: 1
+                fillColor: Qt.rgba(1.0, 0.70, 0.25, 0.85)
+                startX: 0; startY: -root.radius - 1
+                PathLine { x: -6; y: -root.radius - 13 }
+                PathLine { x: 6; y: -root.radius - 13 }
+                PathLine { x: 0; y: -root.radius - 1 }
+            }
+        }
+    }
+
     Repeater {   // invisible mirror of the model for hit-testing
         id: symbolsProbe
         model: tracks
@@ -349,6 +378,15 @@ Item {
         x: root.cx - root.side / 2 + 6; y: root.cy - root.side / 2 + 2
         text: (root.rotating ? qsTr("BRG %1°") : qsTr("BORESIGHT %1°")).arg(root.beamAz.toFixed(1).padStart(5, "0"))
         color: theme.green; font.family: theme.mono; font.pixelSize: root.compact ? 12 : 14; font.bold: true
+    }
+    Text {
+        visible: mount.enabled
+        x: root.cx - root.side / 2 + 6; y: root.cy - root.side / 2 + (root.compact ? 18 : 22)
+        text: !isNaN(root.mountAz) ? qsTr("MOUNT %1°  Δ%2°").arg(((radar.site.heading + root.mountAz) % 360).toFixed(1).padStart(5, "0"))
+                                                   .arg(mount.error.toFixed(1))
+                           : qsTr("MOUNT: NO LINK")
+        color: mount.linked ? theme.amber : theme.red
+        font.family: theme.mono; font.pixelSize: root.compact ? 11 : 12; font.bold: true
     }
     Text {
         x: root.cx + root.side / 2 - width - 6; y: root.cy - root.side / 2 + 2
