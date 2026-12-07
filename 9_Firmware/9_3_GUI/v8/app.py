@@ -7,7 +7,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QSettings, QTimer, QUrl
+from PyQt6.QtCore import QCoreApplication, QSettings, QStandardPaths, QTimer, QUrl
 from PyQt6.QtGui import QGuiApplication, QSurfaceFormat
 from PyQt6.QtQml import QQmlApplicationEngine
 from PyQt6.QtQuick import QQuickWindow, QSGRendererInterface
@@ -90,17 +90,30 @@ def _schedule_snapshots(win, out_dir: Path, app: QGuiApplication) -> None:
     QTimer.singleShot(5000, shoot)   # warm-up: waterfall, AGC history, PPI persistence
 
 
+def _log_file() -> Path | None:
+    """Windowed builds (pythonw, the packaged .exe) have no stderr: log to a file instead."""
+    if sys.stderr is not None:
+        return None
+    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    path = Path(base or Path.home()) / "console.log"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    # names first: QSettings and QStandardPaths locations derive from them
+    QCoreApplication.setApplicationName("Radar Console")
+    QCoreApplication.setOrganizationName("AERIS-10")
+    log_file = _log_file()
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
                         datefmt="%H:%M:%S",
+                        filename=log_file, filemode="w", encoding="utf-8",
                         force=True)   # v7.models logs at import, which pre-configures the root
     _configure_graphics(args)
 
     app = QGuiApplication(sys.argv[:1])
-    app.setApplicationName("Radar Console")
-    app.setOrganizationName("AERIS-10")
     app.setApplicationDisplayName("AERIS-10 Radar Console")
 
     settings = (QSettings(str(args.settings), QSettings.Format.IniFormat)
@@ -143,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.view:
         win.setProperty("viewIndex", max(0, min(VIEW_COUNT - 1, args.view - 1)))
     win.sceneGraphInitialized.connect(
-        lambda: log.info("Scene graph backend: %s", win.rendererInterface().graphicsApi().name))
+        lambda w=win: log.info("Scene graph backend: %s", w.rendererInterface().graphicsApi().name))
     app.aboutToQuit.connect(console.shutdown)
     app.aboutToQuit.connect(tile_store.shutdown)
 

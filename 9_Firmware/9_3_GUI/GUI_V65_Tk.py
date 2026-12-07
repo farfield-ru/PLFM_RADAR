@@ -28,6 +28,8 @@ Usage:
   python GUI_V65_Tk.py --demo       # Start in demo mode
 """
 
+from __future__ import annotations
+
 import os
 import math
 import time

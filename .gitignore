@@ -60,3 +60,7 @@ logs/
 
 # ESP32 mount firmware: local WiFi credentials
 9_Firmware/9_4_Mount/aeris_mount/secrets.h
+
+# PyInstaller output (9_3_GUI/aeris10_console.spec)
+9_Firmware/9_3_GUI/build/
+9_Firmware/9_3_GUI/dist/

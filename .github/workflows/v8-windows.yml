@@ -1,0 +1,82 @@
+name: V8 console (Windows)
+
+# Runs the V8 tests on Windows, builds the portable console with PyInstaller
+# (9_Firmware/9_3_GUI/aeris10_console.spec), checks that the packaged .exe renders
+# every view in SIM and REPLAY, and uploads the folder as the AERIS10-Console-win64
+# artifact (download, extract, run AERIS10-Console\AERIS10-Console.exe).
+
+on:
+  push:
+    paths:
+      - "9_Firmware/9_3_GUI/**"
+      - "9_Firmware/9_2_FPGA/tb/cosim/real_data/**"
+      - ".github/workflows/v8-windows.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "9_Firmware/9_3_GUI/**"
+      - "9_Firmware/9_2_FPGA/tb/cosim/real_data/**"
+      - ".github/workflows/v8-windows.yml"
+  workflow_dispatch:
+
+jobs:
+  windows-portable:
+    name: V8 tests + portable build (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: 9_Firmware/9_3_GUI
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements_v8.txt "pyinstaller>=6.10"
+
+      - name: V8 tests
+        run: python -m unittest test_v8 -v
+
+      - name: Build
+        run: pyinstaller --noconfirm aeris10_console.spec
+
+      - name: Smoke test the packaged console
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $exe = "dist/AERIS10-Console/AERIS10-Console.exe"
+          $log = Join-Path $env:LOCALAPPDATA "AERIS-10/Radar Console/console.log"
+          foreach ($mode in "sim", "replay") {
+            $out = Join-Path $env:RUNNER_TEMP "snapshots-$mode"
+            $p = Start-Process $exe -PassThru -Wait -ArgumentList @(
+              "--mode", $mode, "--snapshots", $out,
+              "--settings", (Join-Path $env:RUNNER_TEMP "smoke-$mode.ini"))
+            Write-Host "---- $mode log ----"
+            Get-Content $log
+            $views = @(Get-ChildItem $out -Filter "view_*.png" -ErrorAction SilentlyContinue).Count
+            if ($p.ExitCode -ne 0 -or $views -ne 10) {
+              throw "$mode`: exit code $($p.ExitCode), $views of 10 views rendered"
+            }
+            if (Select-String -Path $log -Pattern "\[(ERROR|CRITICAL)\]" -Quiet) {
+              throw "$mode`: errors in the log"
+            }
+          }
+
+      - name: Upload portable console
+        uses: actions/upload-artifact@v4
+        with:
+          name: AERIS10-Console-win64
+          # dist/ as the root, so the zip holds a single AERIS10-Console/ folder
+          path: 9_Firmware/9_3_GUI/dist/
+          if-no-files-found: error
+
+      - name: Upload smoke-test snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v8-windows-snapshots
+          path: ${{ runner.temp }}/snapshots-*/
+          if-no-files-found: ignore
